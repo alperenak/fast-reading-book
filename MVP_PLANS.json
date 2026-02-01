@@ -53,7 +53,7 @@
       "phase": 1,
       "title": "Initialize Monorepo with Turborepo",
       "description": "Turborepo kullanarak monorepo yapisini baslat. apps/mobile dizininde Expo SDK 52+ ile React Native TypeScript uygulamasi, apps/landing dizininde Next.js 15 ile TypeScript landing page ve packages/shared dizininde paylasimli tipler ve sabitler paketi olustur. Turborepo pipeline konfigurasyonunu ayarla, workspace bagimliliklarini tanimla, TypeScript project references yapilandir ve tum gelistirme araclarini (ESLint, Prettier) monorepo seviyesinde kur.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "turbo.json",
         "package.json",
@@ -104,7 +104,7 @@
       "phase": 1,
       "title": "Setup Shared Packages - Types & Constants",
       "description": "Paylasimli TypeScript tiplerini ve uygulama sabitlerini packages/shared paketinde olustur. Book, User, ReadingSession, Quiz ve RSVP ile ilgili tum arayuz tanimlamalarini yap. RSVP varsayilan degerleri (min/max WPM, noktalama gecikmeleri), kitap kategorileri ve tema renkleri icin sabit dosyalari olustur. Tum tipler strict TypeScript kurallarina uygun, jenerik ve genisletilebilir olmali.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "packages/shared/src/types/index.ts",
         "packages/shared/src/types/book.ts",
@@ -156,7 +156,7 @@
       "phase": 1,
       "title": "Create Supabase Database Schema",
       "description": "Supabase PostgreSQL veritabaninda PRD'de tanimlanan tum tablolari olustur: profiles, categories, books, book_chapters, user_books, reading_sessions, quiz_results, user_settings, user_streaks ve calibrations. Her tablo icin uygun veri tipleri, foreign key iliskileri, NOT NULL kisitlamalari, varsayilan degerler ve performans icin gerekli indeksler tanimla. auth.users ile profiles tablosu arasinda trigger bazli otomatik profil olusturma mekanizmasini kur.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "supabase/migrations/001_initial_schema.sql"
       ],
@@ -202,7 +202,7 @@
       "phase": 1,
       "title": "Setup Row Level Security Policies",
       "description": "Tum tablolar icin Row Level Security (RLS) politikalarini etkinlestir ve PRD Bolum 6.3'te tanimlanan guvenlik kurallarini uygula. Her kullanici yalnizca kendi verilerini okuyabilmeli ve yazabilmeli. Herkese acik kitaplar tum authenticate olmus kullanicilar tarafindan okunabilmeli. Anonymous kullanicilar icin sinirli erisim politikalari olustur.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "supabase/migrations/002_rls_policies.sql"
       ],
@@ -248,7 +248,7 @@
       "phase": 1,
       "title": "Configure Supabase Client for Mobile",
       "description": "Expo React Native uygulamasinda Supabase JavaScript istemcisini yapilandir. AsyncStorage ile auth token persistence sagla, ortam degiskenlerinden SUPABASE_URL ve SUPABASE_ANON_KEY okuyarak istemciyi baslat. Auth state degisikliklerini dinleyen ve oturum yonetimini saglayan yapiyi kur.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/supabase.ts",
         "apps/mobile/package.json"
@@ -895,7 +895,7 @@
       "phase": 1,
       "title": "Setup Navigation Structure with Expo Router",
       "description": "Expo Router ile dosya tabanli navigasyon yapisini kur. (auth) grup rotalari (login, register, forgot-password), (tabs) grup rotalari (home, library, stats, profile) ile tab bar, reader/[id] dinamik rota, calibration, quiz/[id] ve upload rotalarini tanimla. Tab bar ikonlari ve auth guard yonlendirmelerini yapilandir.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/app/_layout.tsx",
         "apps/mobile/app/(tabs)/_layout.tsx",
