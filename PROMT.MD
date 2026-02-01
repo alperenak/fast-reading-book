@@ -1,0 +1,6 @@
+- Projeye daha başlanmadı. 0 dan başlıyoruz. Ralph loopa sokacaksın. MVP_PLANS.json a bakacaksın ve teker teker taskları yapmaya başlayacaksın
+- Yapıyor olduğun taskı activity.json a koyacaksın. Ben oradan neler yaptığını takip edeceğim.
+- Her taskı yaptığında mobile mcp ile test edeceksin. Bu MCP ile test etmeden "passes": true yapamazsın
+- Taskları bitrdikçe. Mobile MCP ile test yapıp testlerden geçtikten sonra ancak `"passes": true`, yapacaksın. MCP de testten geçene kadar bir task `"passes": true` olamaz
+- MVP_PLANS.json bittiğinde COMPLETE diye mesaj döneceksin terminalde ve loopu sonlandıracaksın. Loop sadece MVP_PLANS.json daki tüm tasklar `"passes": true` olursa bitebilir
+- --max-iterations=10 olacak şekilde ayarla

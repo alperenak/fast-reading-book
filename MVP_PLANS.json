@@ -1,0 +1,2742 @@
+{
+  "project": "FastRead - Hızlı Okuma Mobil Uygulaması",
+  "version": "1.0 MVP",
+  "monorepo_structure": {
+    "apps/mobile": "Expo SDK 52+ / React Native / TypeScript",
+    "apps/landing": "Next.js 15 / TypeScript / Tailwind CSS",
+    "packages/shared": "Shared types, constants, utilities",
+    "supabase": "Migrations, Edge Functions, Storage"
+  },
+  "tech_stack": {
+    "mobile": {
+      "framework": "Expo SDK 52+ (Managed Workflow)",
+      "navigation": "Expo Router (file-based)",
+      "state": "Zustand + MMKV",
+      "styling": "NativeWind (Tailwind)",
+      "animation": "React Native Reanimated 3",
+      "backend": "Supabase (Auth + DB + Storage + Edge Functions)"
+    },
+    "landing": {
+      "framework": "Next.js 15",
+      "styling": "Tailwind CSS",
+      "deployment": "Vercel"
+    }
+  },
+  "phases": {
+    "1": {
+      "name": "Çekirdek (Core)",
+      "description": "Monorepo, Supabase, Auth, RSVP Motoru, Navigasyon"
+    },
+    "2": {
+      "name": "İçerik ve Kalibrasyon",
+      "description": "Kalibrasyon, Katalog, Kütüphane"
+    },
+    "3": {
+      "name": "PDF ve Dosya Desteği",
+      "description": "PDF/TXT/EPUB parse, Türkçe tokenizasyon"
+    },
+    "4": {
+      "name": "Ölçüm ve Kişiselleştirme",
+      "description": "Oturum kayıt, Quiz, İstatistik, Ayarlar"
+    },
+    "5": {
+      "name": "Monetizasyon ve Yayın",
+      "description": "IAP, Freemium, Onboarding, Landing, Deployment"
+    }
+  },
+  "total_tasks": 63,
+  "tasks": [
+    {
+      "id": "MVP-001",
+      "category": "monorepo-setup",
+      "priority": "critical",
+      "phase": 1,
+      "title": "Initialize Monorepo with Turborepo",
+      "description": "Turborepo kullanarak monorepo yapisini baslat. apps/mobile dizininde Expo SDK 52+ ile React Native TypeScript uygulamasi, apps/landing dizininde Next.js 15 ile TypeScript landing page ve packages/shared dizininde paylasimli tipler ve sabitler paketi olustur. Turborepo pipeline konfigurasyonunu ayarla, workspace bagimliliklarini tanimla, TypeScript project references yapilandir ve tum gelistirme araclarini (ESLint, Prettier) monorepo seviyesinde kur.",
+      "passes": false,
+      "files_to_modify": [
+        "turbo.json",
+        "package.json",
+        "apps/mobile/package.json",
+        "apps/mobile/app.json",
+        "apps/landing/package.json",
+        "packages/shared/package.json",
+        "tsconfig.json",
+        ".gitignore",
+        ".npmrc"
+      ],
+      "steps": [
+        "Kok dizinde package.json olustur: name, private: true, workspaces: ['apps/*', 'packages/*'] tanimla",
+        "turbo.json olustur: pipeline icinde build, dev, lint, test, typecheck gorevlerini dependsOn ve outputs ile yapilandir",
+        "Kok tsconfig.json olustur: composite: true, references ile apps ve packages projelerine isaret et",
+        ".npmrc olustur: node-linker=hoisted, shamefully-hoist=true ayarlarini ekle",
+        ".gitignore olustur: node_modules, .turbo, dist, .expo, .next, .env.local, ios, android dizinlerini ekle",
+        "npx create-expo-app@latest apps/mobile --template expo-template-blank-typescript ile Expo projesi olustur",
+        "apps/mobile/app.json dosyasini duzenle: scheme, bundleIdentifier, package name, expo-router plugin ayarla",
+        "apps/mobile/package.json icine expo-router, react-native-safe-area-context, react-native-screens, expo-linking, expo-constants, expo-status-bar bagimliliklarini ekle",
+        "npx create-next-app@latest apps/landing --typescript --tailwind --app ile Next.js 15 projesi olustur",
+        "packages/shared/package.json olustur: name @fastread/shared, main ve types alanlarini dist klasorune yonlendir",
+        "packages/shared/tsconfig.json olustur: declaration: true, composite: true, outDir: dist ayarla",
+        "Tum workspace paketlerinde @fastread/shared bagimliligini workspace:* olarak tanimla",
+        "Kok dizinde npm install veya pnpm install calistirarak tum bagimliliklari yukle",
+        "turbo run build komutu ile tum projelerin basarili sekilde derlenebildigini dogrula"
+      ],
+      "e2e_tests": [
+        "turbo run build komutu tum workspace paketleri icin hatasiz tamamlanmali",
+        "apps/mobile dizininde npx expo start --no-dev komutu Expo bundler'i basariyla baslatmali",
+        "apps/landing dizininde npm run build komutu Next.js projesini hatasiz derlemeli",
+        "packages/shared dizininde tsc --build komutu dist/ klasorune .js ve .d.ts dosyalarini uretmeli",
+        "apps/mobile icinden import { } from '@fastread/shared' ifadesi TypeScript hatasi vermemeli"
+      ],
+      "acceptance_criteria": [
+        "Turborepo monorepo yapisi kurulmus ve turbo run build tum paketlerde basarili olmali",
+        "Expo SDK 52+ ile apps/mobile projesi olusturulmus ve expo-router entegre edilmis olmali",
+        "Next.js 15 ile apps/landing projesi olusturulmus ve TypeScript + Tailwind CSS aktif olmali",
+        "packages/shared paketi olusturulmus, TypeScript declaration dosyalari uretebilmeli",
+        "Workspace bagimliliklari dogru yapilandirilmis, cross-package import calismali",
+        ".gitignore dosyasi tum build artifact ve gecici dosyalari kapsamali"
+      ]
+    },
+    {
+      "id": "MVP-002",
+      "category": "monorepo-setup",
+      "priority": "critical",
+      "phase": 1,
+      "title": "Setup Shared Packages - Types & Constants",
+      "description": "Paylasimli TypeScript tiplerini ve uygulama sabitlerini packages/shared paketinde olustur. Book, User, ReadingSession, Quiz ve RSVP ile ilgili tum arayuz tanimlamalarini yap. RSVP varsayilan degerleri (min/max WPM, noktalama gecikmeleri), kitap kategorileri ve tema renkleri icin sabit dosyalari olustur. Tum tipler strict TypeScript kurallarina uygun, jenerik ve genisletilebilir olmali.",
+      "passes": false,
+      "files_to_modify": [
+        "packages/shared/src/types/index.ts",
+        "packages/shared/src/types/book.ts",
+        "packages/shared/src/types/user.ts",
+        "packages/shared/src/types/reading-session.ts",
+        "packages/shared/src/types/quiz.ts",
+        "packages/shared/src/types/rsvp.ts",
+        "packages/shared/src/constants/rsvp-defaults.ts",
+        "packages/shared/src/constants/categories.ts",
+        "packages/shared/src/constants/theme.ts",
+        "packages/shared/tsconfig.json"
+      ],
+      "steps": [
+        "packages/shared/src/types/book.ts olustur: Book, BookChapter, BookMetadata, BookCategory, BookDifficulty (enum: beginner, intermediate, advanced), BookStatus arayuzlerini tanimla",
+        "packages/shared/src/types/user.ts olustur: UserProfile, UserSettings, UserStreak, DailyGoal arayuzlerini tanimla",
+        "packages/shared/src/types/reading-session.ts olustur: ReadingSession, SessionStatus (enum: active, paused, completed), SessionStats arayuzlerini tanimla",
+        "packages/shared/src/types/quiz.ts olustur: Quiz, QuizQuestion, QuizOption, QuizResult, QuestionType (enum: multiple_choice, true_false) arayuzlerini tanimla",
+        "packages/shared/src/types/rsvp.ts olustur: RSVPToken, RSVPConfig, RSVPState, PunctuationType (enum: none, comma, period, question, exclamation, colon, semicolon, paragraph_break), TokenMetadata arayuzlerini tanimla",
+        "packages/shared/src/types/index.ts olustur: Tum tip dosyalarindan barrel export yap",
+        "packages/shared/src/constants/rsvp-defaults.ts olustur: MIN_WPM: 100, MAX_WPM: 1200, DEFAULT_WPM: 250, PUNCTUATION_MULTIPLIERS, LONG_WORD_THRESHOLD: 10, LONG_WORD_EXTRA_MS: 20 sabitlerini tanimla",
+        "packages/shared/src/constants/categories.ts olustur: Turkce kategori listesi (Egitim, Kisisel Gelisim, Edebiyat, Bilim, Tarih, Felsefe, Teknoloji, Saglik) icin id, name, slug, icon alanlarini iceren dizi sabiti olustur",
+        "packages/shared/src/constants/theme.ts olustur: Acik ve koyu tema renkleri, yazi tipi boyutlari, bosluk degerleri tanimla",
+        "packages/shared/tsconfig.json dosyasini guncelle: strict: true, declaration: true, outDir: dist, rootDir: src ayarla",
+        "tsc --build packages/shared calistirarak tum tiplerin hatasiz derlenebildigini dogrula"
+      ],
+      "e2e_tests": [
+        "packages/shared derlemesi sonucunda dist/ klasorunde tum .js ve .d.ts dosyalari olusmali",
+        "apps/mobile icinden import { Book, RSVPToken } from '@fastread/shared/types' ifadesi hatasiz calismali",
+        "apps/mobile icinden import { RSVP_DEFAULTS } from '@fastread/shared/constants' ifadesi hatasiz calismali",
+        "TypeScript strict mode aktifken hicbir tip hatasi olmamali",
+        "Tum enum degerleri dogru sekilde erisilebilir olmali"
+      ],
+      "acceptance_criteria": [
+        "Tum PRD'de tanimlanan veri modelleri TypeScript arayuzleri olarak tanimlanmis olmali",
+        "RSVP varsayilan degerleri sabit olarak disa aktarilmali",
+        "Turkce kategoriler dogru Unicode karakterlerle tanimlanmis olmali",
+        "Tema renkleri acik ve koyu mod icin ayri ayri tanimlanmis olmali",
+        "Tum tipler strict TypeScript kurallarina uygun olmali, any kullanilmamis olmali",
+        "Barrel export ile tek import noktasindan tum tiplere erisilebilmeli"
+      ],
+      "depends_on": [
+        "MVP-001"
+      ]
+    },
+    {
+      "id": "MVP-003",
+      "category": "database",
+      "priority": "critical",
+      "phase": 1,
+      "title": "Create Supabase Database Schema",
+      "description": "Supabase PostgreSQL veritabaninda PRD'de tanimlanan tum tablolari olustur: profiles, categories, books, book_chapters, user_books, reading_sessions, quiz_results, user_settings, user_streaks ve calibrations. Her tablo icin uygun veri tipleri, foreign key iliskileri, NOT NULL kisitlamalari, varsayilan degerler ve performans icin gerekli indeksler tanimla. auth.users ile profiles tablosu arasinda trigger bazli otomatik profil olusturma mekanizmasini kur.",
+      "passes": false,
+      "files_to_modify": [
+        "supabase/migrations/001_initial_schema.sql"
+      ],
+      "steps": [
+        "uuid-ossp ve pgcrypto extension'larini etkinlestir",
+        "profiles tablosunu olustur: id UUID PK REFERENCES auth.users(id) ON DELETE CASCADE, email, display_name, avatar_url, base_wpm DEFAULT 250, daily_goal_minutes DEFAULT 15, preferred_font_size DEFAULT 24, theme_preference CHECK ('light','dark','system'), is_premium DEFAULT false, created_at, updated_at",
+        "categories tablosunu olustur: id UUID PK, name NOT NULL, slug UNIQUE NOT NULL, icon, description, sort_order DEFAULT 0, created_at",
+        "books tablosunu olustur: id UUID PK, title NOT NULL, author, description, cover_url, category_id FK categories, difficulty CHECK ('beginner','intermediate','advanced'), word_count, chapter_count, is_public DEFAULT true, uploaded_by FK profiles, language DEFAULT 'tr', created_at, updated_at",
+        "book_chapters tablosunu olustur: id UUID PK, book_id FK books ON DELETE CASCADE, chapter_number, title, content NOT NULL, word_count, created_at. UNIQUE(book_id, chapter_number)",
+        "user_books tablosunu olustur: id UUID PK, user_id FK profiles ON DELETE CASCADE, book_id FK books ON DELETE CASCADE, current_chapter DEFAULT 1, current_position DEFAULT 0, last_read_at, is_completed DEFAULT false, added_at. UNIQUE(user_id, book_id)",
+        "reading_sessions tablosunu olustur: id UUID PK, user_id FK profiles, book_id FK books, chapter_id FK book_chapters, start_position, end_position, words_read, wpm_average, wpm_max, duration_seconds, status CHECK ('active','paused','completed'), created_at, completed_at",
+        "quiz_results tablosunu olustur: id UUID PK, user_id FK profiles, book_id FK books, session_id FK reading_sessions, total_questions, correct_answers, score_percentage NUMERIC(5,2), quiz_type CHECK ('comprehension','calibration'), created_at",
+        "user_settings tablosunu olustur: id UUID PK, user_id FK profiles UNIQUE, font_size DEFAULT 24, font_family DEFAULT 'System', orp_highlight_color DEFAULT '#FF6B35', show_progress_bar DEFAULT true, haptic_feedback DEFAULT true, dark_mode DEFAULT 'system', notification_reminders DEFAULT true, reminder_time DEFAULT '20:00', updated_at",
+        "user_streaks tablosunu olustur: id UUID PK, user_id FK profiles UNIQUE, current_streak DEFAULT 0, longest_streak DEFAULT 0, last_activity_date, total_reading_days DEFAULT 0, updated_at",
+        "calibrations tablosunu olustur: id UUID PK, user_id FK profiles, passage_difficulty CHECK ('easy','medium','hard'), reading_time_seconds, words_read, raw_wpm, comprehension_score NUMERIC(5,2), recommended_wpm, created_at",
+        "Performans indekslerini olustur: books(category_id), user_books(user_id), reading_sessions(user_id, created_at), quiz_results(user_id), calibrations(user_id)",
+        "handle_new_user() trigger fonksiyonu olustur: auth.users tablosuna yeni kayit eklendiginde profiles tablosuna otomatik insert",
+        "updated_at alanlari icin moddatetime trigger fonksiyonunu ayarla"
+      ],
+      "e2e_tests": [
+        "Migration dosyasi supabase db push ile hatasiz uygulanmali",
+        "Tum tablolar olusturulmus ve dogru sutun tiplerine sahip olmali",
+        "Foreign key iliskileri dogru calismali: var olmayan user_id ile insert hata vermeli",
+        "auth.users tablosuna yeni kullanici eklendiginde profiles tablosunda otomatik kayit olusmali",
+        "CHECK constraint'ler calismali: difficulty alanina gecersiz deger atanamaz",
+        "UNIQUE constraint'ler calismali: ayni user_id ve book_id ile ikinci user_books eklenemez",
+        "Indeksler olusturulmus olmali"
+      ],
+      "acceptance_criteria": [
+        "PRD'de tanimlanan 10 tablo basariyla olusturulmus olmali",
+        "Tum foreign key iliskileri ON DELETE CASCADE veya SET NULL ile tanimlanmis olmali",
+        "Tum tablolarda created_at alani DEFAULT now() ile tanimlanmis olmali",
+        "Gerekli alanlarda NOT NULL kisitlamalari uygulanmis olmali",
+        "Enum benzeri alanlar CHECK constraint ile korunmus olmali",
+        "Performans kritik sorgular icin indeksler olusturulmus olmali",
+        "auth.users trigger ile otomatik profil olusturma calisiyor olmali"
+      ]
+    },
+    {
+      "id": "MVP-004",
+      "category": "database",
+      "priority": "critical",
+      "phase": 1,
+      "title": "Setup Row Level Security Policies",
+      "description": "Tum tablolar icin Row Level Security (RLS) politikalarini etkinlestir ve PRD Bolum 6.3'te tanimlanan guvenlik kurallarini uygula. Her kullanici yalnizca kendi verilerini okuyabilmeli ve yazabilmeli. Herkese acik kitaplar tum authenticate olmus kullanicilar tarafindan okunabilmeli. Anonymous kullanicilar icin sinirli erisim politikalari olustur.",
+      "passes": false,
+      "files_to_modify": [
+        "supabase/migrations/002_rls_policies.sql"
+      ],
+      "steps": [
+        "Tum tablolarda ALTER TABLE ... ENABLE ROW LEVEL SECURITY komutunu calistir",
+        "profiles: SELECT/UPDATE WHERE auth.uid() = id",
+        "categories: SELECT for authenticated. INSERT/UPDATE/DELETE yalnizca service_role",
+        "books: SELECT WHERE is_public = true OR uploaded_by = auth.uid(). INSERT WHERE auth.uid() = uploaded_by. UPDATE/DELETE WHERE uploaded_by = auth.uid()",
+        "book_chapters: SELECT via books tablosu erisim kontrolu (subquery). INSERT/UPDATE/DELETE yalnizca kitap sahibi",
+        "user_books: Tum CRUD WHERE auth.uid() = user_id",
+        "reading_sessions: SELECT/INSERT WHERE auth.uid() = user_id",
+        "quiz_results: SELECT/INSERT WHERE auth.uid() = user_id",
+        "user_settings: Tum CRUD WHERE auth.uid() = user_id",
+        "user_streaks: SELECT/UPDATE WHERE auth.uid() = user_id",
+        "calibrations: SELECT/INSERT WHERE auth.uid() = user_id",
+        "Anonymous (anon) rol icin sinirli politikalar: Yalnizca public kitaplari ve kategorileri okuyabilir",
+        "Her politikaya aciklayici isim ver"
+      ],
+      "e2e_tests": [
+        "Authenticate olmus kullanici kendi profilini okuyabilmeli",
+        "Authenticate olmus kullanici baska kullanicinin profilini okuyamamali",
+        "Authenticate olmus kullanici is_public=true kitaplari listeleyebilmeli",
+        "Kullanici baska kullanicinin reading_session kaydini okuyamamali",
+        "Anonymous kullanici public kitaplari okuyabilmeli ancak reading_session olusturamamali",
+        "Kullanici kendi yukledigi kitabi silebilmeli ancak baska kullanicinin kitabini silememeli"
+      ],
+      "acceptance_criteria": [
+        "Tum 10 tabloda RLS etkinlestirilmis olmali",
+        "Her tablo icin en az SELECT politikasi tanimlanmis olmali",
+        "Kullanicilar yalnizca kendi verilerine erisebilmeli",
+        "Public kitaplar tum authenticate olmus kullanicilar tarafindan okunabilmeli",
+        "Anonymous kullanicilar yalnizca public icerigi okuyabilmeli",
+        "Hicbir tabloda guvenlik acigi birakilmamis olmali"
+      ],
+      "depends_on": [
+        "MVP-003"
+      ]
+    },
+    {
+      "id": "MVP-005",
+      "category": "database",
+      "priority": "critical",
+      "phase": 1,
+      "title": "Configure Supabase Client for Mobile",
+      "description": "Expo React Native uygulamasinda Supabase JavaScript istemcisini yapilandir. AsyncStorage ile auth token persistence sagla, ortam degiskenlerinden SUPABASE_URL ve SUPABASE_ANON_KEY okuyarak istemciyi baslat. Auth state degisikliklerini dinleyen ve oturum yonetimini saglayan yapiyi kur.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/supabase.ts",
+        "apps/mobile/package.json"
+      ],
+      "steps": [
+        "apps/mobile/package.json dosyasina @supabase/supabase-js ve @react-native-async-storage/async-storage bagimliligini ekle",
+        "apps/mobile/.env.example dosyasi olustur: EXPO_PUBLIC_SUPABASE_URL ve EXPO_PUBLIC_SUPABASE_ANON_KEY sablonu",
+        "apps/mobile/lib/supabase.ts dosyasini olustur: AsyncStorage'i Supabase auth storage adaptoru olarak yapilandir",
+        "createClient fonksiyonunu cagirarak supabase istemcisini olustur: auth.storage olarak AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false",
+        "EXPO_PUBLIC_SUPABASE_URL ve EXPO_PUBLIC_SUPABASE_ANON_KEY degerlerini process.env uzerinden oku",
+        "Supabase istemcisini default export olarak disa aktar",
+        "Tip guvenligi icin Database tipine referans birak"
+      ],
+      "e2e_tests": [
+        "Supabase istemcisi import edildiginde hatasiz baslatilmali",
+        "supabase.auth.getSession() cagrisi null veya gecerli session donmeli",
+        "AsyncStorage'a token yazilip okunabilmeli",
+        "Uygulama yeniden baslatildiginda session geri yuklenmeli",
+        "Ortam degiskenleri eksik oldugunda anlamli hata mesaji gosterilmeli"
+      ],
+      "acceptance_criteria": [
+        "@supabase/supabase-js ve AsyncStorage paketleri yuklenmis olmali",
+        "Supabase istemcisi AsyncStorage ile token persistence saglamali",
+        "autoRefreshToken aktif olmali",
+        "React Native ortaminda detectSessionInUrl: false ayarlanmis olmali",
+        "Istemci singleton pattern ile olusturulmus olmali"
+      ],
+      "depends_on": [
+        "MVP-001"
+      ]
+    },
+    {
+      "id": "MVP-006",
+      "category": "auth",
+      "priority": "critical",
+      "phase": 1,
+      "title": "Implement Email/Password Authentication",
+      "description": "E-posta ve sifre ile kayit olma, giris yapma ve sifremi unuttum akislarini Supabase Auth kullanarak implemente et. Her ekran icin form dogrulama (email format, sifre minimum 8 karakter, sifre tekrar esleme), yukleme durumlari, hata mesajlari (Turkce) ve basarili islem sonrasi yonlendirme ekle. Zustand ile auth state yonetimini kur.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/app/(auth)/login.tsx",
+        "apps/mobile/app/(auth)/register.tsx",
+        "apps/mobile/app/(auth)/forgot-password.tsx",
+        "apps/mobile/app/(auth)/_layout.tsx",
+        "apps/mobile/hooks/useAuth.ts",
+        "apps/mobile/stores/auth-store.ts"
+      ],
+      "steps": [
+        "apps/mobile/stores/auth-store.ts olustur: Zustand store ile session, user, isLoading, isAuthenticated, isGuest state'lerini yonet. signIn, signUp, signOut, resetPassword action'larini tanimla",
+        "apps/mobile/hooks/useAuth.ts olustur: auth-store'u sarmalayan hook, supabase.auth.onAuthStateChange listener'i ile session degisikliklerini dinle",
+        "apps/mobile/app/(auth)/_layout.tsx olustur: Auth grubu layout, Stack navigator ile login, register, forgot-password ekranlarini tanimla",
+        "apps/mobile/app/(auth)/login.tsx olustur: Email ve sifre input, 'Giris Yap' butonu, 'Kayit Ol' linki, 'Sifremi Unuttum' linki, sosyal login buton yerleri",
+        "Login ekraninda form dogrulama: email format kontrolu, sifre bos olmamali, Turkce hata mesajlari",
+        "Login ekraninda supabase.auth.signInWithPassword cagrisi, loading spinner, hata yakalama",
+        "apps/mobile/app/(auth)/register.tsx olustur: display_name, email, password, password_confirm alanlari, dogrulama kurallari",
+        "Register ekraninda supabase.auth.signUp cagrisi, basariliysa email dogrulama mesaji goster",
+        "apps/mobile/app/(auth)/forgot-password.tsx olustur: Email input, supabase.auth.resetPasswordForEmail cagrisi",
+        "Tum auth ekranlarinda KeyboardAvoidingView ile klavye uyumlulugu sagla",
+        "Supabase error code'larindan Turkceye ceviren yardimci fonksiyon olustur"
+      ],
+      "e2e_tests": [
+        "Gecerli email ve sifre ile kayit olunduktan sonra email dogrulama mesaji gosterilmeli",
+        "Kayitli email ve dogru sifre ile giris yapildiginda ana sayfaya yonlendirilmeli",
+        "Yanlis sifre ile giris denendiginde Turkce hata mesaji gosterilmeli",
+        "Gecersiz email formatinda form dogrulama hatasi gosterilmeli",
+        "Sifre 8 karakterden kisa oldugunda uyari gosterilmeli",
+        "Sifre tekrari eslesmediginde hata gosterilmeli",
+        "Sifremi unuttum akisinda gecerli email girildiginde basari mesaji gosterilmeli",
+        "Giris yapmis kullanici auth ekranlarina erismeye calistiginda ana sayfaya yonlendirilmeli",
+        "signOut cagrildiginda login ekranina yonlendirilmeli"
+      ],
+      "acceptance_criteria": [
+        "Email/sifre ile kayit olma akisi calisiyor olmali",
+        "Email/sifre ile giris yapma akisi calisiyor olmali",
+        "Sifre sifirlama email gonderimi calisiyor olmali",
+        "Tum form alanlarinda client-side dogrulama aktif olmali",
+        "Hata mesajlari Turkce ve kullanici dostu olmali",
+        "Auth state Zustand store ile yonetilmeli ve persist edilmeli",
+        "Loading durumlari tum async islemler sirasinda gosterilmeli",
+        "Authenticated/unauthenticated yonlendirmeler dogru calismali"
+      ],
+      "depends_on": [
+        "MVP-005",
+        "MVP-019"
+      ]
+    },
+    {
+      "id": "MVP-007",
+      "category": "auth",
+      "priority": "high",
+      "phase": 1,
+      "title": "Implement Google OAuth Login",
+      "description": "Google hesabi ile oturum acma ozelligini Supabase Auth ve Expo AuthSession entegrasyonu ile implemente et. OAuth callback URL yapilandirmasi, Google Cloud Console ayarlari ve login ekranina 'Google ile Giris Yap' butonu ekle.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/auth/google.ts",
+        "apps/mobile/app/(auth)/login.tsx",
+        "apps/mobile/app.json"
+      ],
+      "steps": [
+        "apps/mobile/package.json dosyasina expo-auth-session, expo-web-browser, expo-crypto bagimliklarini ekle",
+        "apps/mobile/app.json dosyasinda scheme alanini 'fastread' olarak ayarla",
+        "apps/mobile/lib/auth/google.ts olustur: signInWithGoogle async fonksiyonunu tanimla",
+        "Google OAuth akisi: expo-auth-session ile yonlendirme URL'i olustur, AuthSession.makeRedirectUri ile callback URL belirle",
+        "supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: true } }) ile OAuth baslat",
+        "WebBrowser.openAuthSessionAsync ile Google login sayfasini ac",
+        "Callback URL'den gelen auth code ile supabase.auth.exchangeCodeForSession cagrisini yap",
+        "Hata durumlarini yakala: kullanici iptal, ag hatasi, gecersiz token. Turkce hata mesajlari dondur",
+        "Login.tsx dosyasinda Google sign-in butonunu ekle: Google logosu, 'Google ile Giris Yap' metni, loading durumu"
+      ],
+      "e2e_tests": [
+        "'Google ile Giris Yap' butonuna tiklandiginda Google OAuth sayfasi acilmali",
+        "Google hesabi ile basarili giris sonrasi ana sayfaya yonlendirilmeli",
+        "Kullanici Google login'i iptal ettiginde login ekranina donulmeli",
+        "Ilk Google girisinde profiles tablosunda yeni kayit olusmali"
+      ],
+      "acceptance_criteria": [
+        "Google OAuth login akisi Expo ortaminda calisiyor olmali",
+        "OAuth callback URL dogru yapilandirilmis olmali",
+        "Basarili giriste kullanici session olusmali ve ana sayfaya yonlendirilmeli",
+        "Hata durumlari graceful sekilde yonetilmeli",
+        "Login ekraninda Google butonu dogru tasarimla gosterilmeli"
+      ],
+      "depends_on": [
+        "MVP-006"
+      ]
+    },
+    {
+      "id": "MVP-008",
+      "category": "auth",
+      "priority": "high",
+      "phase": 1,
+      "title": "Implement Apple Sign In",
+      "description": "Apple hesabi ile oturum acma ozelligini Supabase Auth ve expo-apple-authentication kutuphanesi ile implemente et. iOS cihazlarda Apple Sign In butonunu goster, credential'lari Supabase'e gonder ve oturum olustur.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/auth/apple.ts",
+        "apps/mobile/app/(auth)/login.tsx",
+        "apps/mobile/app.json"
+      ],
+      "steps": [
+        "apps/mobile/package.json dosyasina expo-apple-authentication bagimliligini ekle",
+        "apps/mobile/app.json dosyasinda ios.usesAppleSignIn: true entitlement'ini ekle",
+        "apps/mobile/lib/auth/apple.ts olustur: signInWithApple async fonksiyonunu tanimla",
+        "Platform.OS === 'ios' kontrolu ile yalnizca iOS'ta Apple Sign In'i kullanilabilir yap",
+        "AppleAuthentication.signInAsync ile Apple credential iste: requestedScopes FULL_NAME ve EMAIL",
+        "identityToken'i supabase.auth.signInWithIdToken({ provider: 'apple', token: identityToken }) ile gonder",
+        "Ilk giriste ad/soyad bilgisini profiles tablosuna kaydet",
+        "Hata durumlarini yakala: kullanici iptal, sistem hatasi. Turkce mesajlar dondur",
+        "Login.tsx dosyasinda Apple Sign In butonunu ekle, Platform.OS === 'ios' kosulu ile render et"
+      ],
+      "e2e_tests": [
+        "iOS cihazda 'Apple ile Giris Yap' butonu gorunmeli",
+        "Android cihazda Apple Sign In butonu gizlenmeli",
+        "Apple hesabi ile basarili giris sonrasi ana sayfaya yonlendirilmeli",
+        "Apple credential ile Supabase session olusturulmus olmali",
+        "Kullanici Apple login'i iptal ettiginde hata gosterilmemeli"
+      ],
+      "acceptance_criteria": [
+        "Apple Sign In iOS cihazlarda calisiyor olmali",
+        "expo-apple-authentication entegre edilmis olmali",
+        "identityToken Supabase Auth'a gonderilmeli ve session olusturulmali",
+        "Ilk giriste kullanici adi profiles tablosuna kaydedilmeli",
+        "Android cihazlarda Apple butonu gosterilmemeli",
+        "Hata durumlari graceful sekilde yonetilmeli"
+      ],
+      "depends_on": [
+        "MVP-006"
+      ]
+    },
+    {
+      "id": "MVP-009",
+      "category": "auth",
+      "priority": "medium",
+      "phase": 1,
+      "title": "Implement Guest Mode",
+      "description": "Supabase anonymous auth kullanarak misafir modu implement et. Misafir kullanicilar sinirli ozelliklere erisebilmeli (yalnizca public kitaplari okuyabilme, ilerleme kaydedilmez). Belirli aksiyonlarda kayit olma tesvik promptu goster.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/auth/guest.ts",
+        "apps/mobile/stores/auth-store.ts",
+        "apps/mobile/components/ui/UpgradePrompt.tsx"
+      ],
+      "steps": [
+        "apps/mobile/lib/auth/guest.ts olustur: signInAsGuest async fonksiyonunu tanimla, supabase.auth.signInAnonymously() cagrisini yap",
+        "auth-store.ts dosyasini guncelle: isGuest state'i ekle, anonymous session'i tespit et",
+        "apps/mobile/components/ui/UpgradePrompt.tsx olustur: Modal component, 'Kayit olarak tum ozelliklerin kilidini acin' mesaji, 'Kayit Ol' ve 'Giris Yap' butonlari",
+        "UpgradePrompt'un gosterilecegi durumlari tanimla: kitabi kutuphaneye ekleme, ilerleme kaydetme, istatistikleri goruntuleme",
+        "requireAuth helper fonksiyonu olustur: isGuest ise UpgradePrompt goster, degilse callback'i calistir",
+        "Login ekraninda 'Misafir olarak devam et' butonunu ekle",
+        "Anonymous kullanici kayit oldugunda supabase.auth.updateUser ile hesabi gercek hesaba donustur"
+      ],
+      "e2e_tests": [
+        "'Misafir olarak devam et' butonuna tiklandiginda ana sayfaya yonlendirilmeli",
+        "Misafir kullanici public kitap katalogunu gorunteleyebilmeli",
+        "Misafir kullanici RSVP reader ile kitap okuyabilmeli",
+        "Misafir kullanici kitabi kutuphaneye eklemeye calistiginda UpgradePrompt gosterilmeli",
+        "Misafir kullanici istatistik sayfasina gittiginde UpgradePrompt gosterilmeli",
+        "UpgradePrompt'ta 'Kayit Ol' tiklandiginda register ekranina yonlendirilmeli",
+        "Misafir kullanici kayit olduktan sonra anonymous hesap gercek hesaba donusmeli"
+      ],
+      "acceptance_criteria": [
+        "Supabase anonymous auth ile misafir oturum acilabilmeli",
+        "Misafir kullanici durumu isGuest flag ile takip edilmeli",
+        "Sinirli erisim gerektiren aksiyonlarda UpgradePrompt modal gosterilmeli",
+        "UpgradePrompt kullanici dostu Turkce mesaj ve aksiyon butonlari icermeli",
+        "Anonymous hesap gercek hesaba donusturulebilmeli"
+      ],
+      "depends_on": [
+        "MVP-006"
+      ]
+    },
+    {
+      "id": "MVP-010",
+      "category": "auth",
+      "priority": "medium",
+      "phase": 1,
+      "title": "Profile Management Screen",
+      "description": "Kullanici profil yonetimi ekranini olustur. Profil fotografi, gorunen ad, gunluk okuma hedefi ve temel WPM degerlerini goruntuleme ve duzenleme. Ilk authentication sonrasinda profil olusturma trigger'i ile otomatik profil kaydi sagla.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/app/(tabs)/profile.tsx",
+        "apps/mobile/components/profile/ProfileForm.tsx",
+        "apps/mobile/hooks/useProfile.ts"
+      ],
+      "steps": [
+        "apps/mobile/hooks/useProfile.ts olustur: profiles tablosundan kullanici profilini cek, loading ve error state yonetimi sagla",
+        "useProfile hook'a updateProfile ve uploadAvatar fonksiyonlarini ekle",
+        "apps/mobile/components/profile/ProfileForm.tsx olustur: Avatar secici (expo-image-picker), display_name TextInput, base_wpm slider (100-800), daily_goal_minutes secici, theme_preference secici, 'Kaydet' butonu",
+        "Form dogrulama: display_name min 2 max 50 karakter, base_wpm 100-800 arasi",
+        "apps/mobile/app/(tabs)/profile.tsx olustur: Profil basligi, istatistik ozeti, ProfileForm, 'Cikis Yap' butonu, 'Hesabi Sil' butonu",
+        "Kaydetme isleminde loading spinner ve basari/hata toast mesaji goster",
+        "Ilk giris sonrasi profil bos ise otomatik duzenleme modunu aktif et"
+      ],
+      "e2e_tests": [
+        "Profil ekrani acildiginda kullanicinin mevcut bilgileri gosterilmeli",
+        "display_name degistirip kaydettikten sonra veritabaninda guncelleme dogrulanmali",
+        "Avatar fotografi secildiginde Supabase Storage'a yuklenmeli",
+        "base_wpm degeri degistirip kaydettikten sonra RSVP engine'de yeni deger kullanilmali",
+        "Gecersiz display_name girildiginde dogrulama hatasi gosterilmeli",
+        "'Cikis Yap' tiklandiginda login ekranina yonlendirilmeli"
+      ],
+      "acceptance_criteria": [
+        "Profil ekrani kullanicinin mevcut bilgilerini dogru gostermeli",
+        "display_name, base_wpm, daily_goal_minutes, theme_preference duzenlenebilmeli",
+        "Avatar fotografi galeriden secilebilmeli ve yuklenmeli",
+        "Form dogrulama hatalari Turkce gosterilmeli",
+        "Profil guncellemesi basarili oldugunda toast bildirim gosterilmeli",
+        "Cikis yapma ve hesap silme islemleri calismali"
+      ],
+      "depends_on": [
+        "MVP-006",
+        "MVP-003"
+      ]
+    },
+    {
+      "id": "MVP-011",
+      "category": "rsvp-engine",
+      "priority": "critical",
+      "phase": 1,
+      "title": "Build Turkish Tokenizer",
+      "description": "Turkce dile ozgu metin tokenizasyon motoru olustur. Kisaltmalari (Dr., Prof., vb., vs.), apostrof ile baglanan ekleri (Turkiye'nin, Istanbul'da), sayi formatlarini (1.500, 3,14, %50), noktalama isaretlerini ve paragraf sinirlarini dogru sekilde isleyerek RSVP motoru icin token dizisi uret.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/rsvp/tokenizer.ts",
+        "packages/shared/src/types/rsvp.ts",
+        "apps/mobile/lib/utils/turkish-tokenizer.ts"
+      ],
+      "steps": [
+        "packages/shared/src/types/rsvp.ts dosyasini guncelle: RSVPToken arayuzune raw_text, cleaned_text, punctuation_after, is_abbreviation, is_number alanlarini ekle",
+        "apps/mobile/lib/utils/turkish-tokenizer.ts olustur: Ana tokenize fonksiyonunu implement et",
+        "Turkce kisaltma listesi tanimla: ['Dr.', 'Prof.', 'Doc.', 'Yrd.', 'Av.', 'Hz.', 'vb.', 'vs.', 'vd.', 'bkz.'] - kisaltma sonundaki noktayi cumle sonu olarak algilama",
+        "Apostrof isleme: Turkce'de apostrof kelimeyi bolmez (Turkiye'nin tek token). Unicode apostrof varyantlarini destekle",
+        "Sayi formati isleme: Binlik ayirici nokta (1.500.000 tek token), ondalik virgul (3,14 tek token), yuzde (%50 tek token)",
+        "Noktalama siniflandirma: Her token'in sonundaki noktalmayi tespit et ve PunctuationType enum degerine esle",
+        "Paragraf siniri tespiti: Cift satir sonu ile paragraf baslangicini tespit et, is_paragraph_start flag'i set et",
+        "Bosluk normalizasyonu: Birden fazla bosluk, tab karakterlerini normalize et",
+        "apps/mobile/lib/rsvp/tokenizer.ts dosyasini olustur: turkish-tokenizer.ts'i sarmalayan RSVPToken[] donderen export fonksiyonu",
+        "Kapsamli birim testleri yaz: kisaltmalar, apostroflu kelimeler, sayilar, karisik noktalama, edge case'ler"
+      ],
+      "e2e_tests": [
+        "'Dr. Ali Turkiye'nin baskenti Ankara'da yasar.' metni dogru token sayisi uretmeli, 'Dr.' tek token olmali",
+        "'1.500.000 kisi %50 artis gosterdi.' metni dogru token sayisi uretmeli, '1.500.000' tek token",
+        "Paragraf sinirlari dogru tespit edilmeli: cift satir sonundan sonraki ilk token is_paragraph_start: true olmali",
+        "Virgulden sonraki token punctuation_after: 'comma' olarak isaretlenmeli",
+        "'vb. ve vs. gibi kisaltmalar' metninde 'vb.' ve 'vs.' cumle sonu olarak algilanmamali",
+        "Bos string girisinde bos dizi donmeli"
+      ],
+      "acceptance_criteria": [
+        "Turkce kisaltmalar dogru sekilde tek token olarak islenmeli",
+        "Apostroflu ekler kelimeyi bolmemeli",
+        "Turkce sayi formatlari dogru token'lanmali",
+        "Noktalama turleri dogru siniflandirilmali",
+        "Paragraf sinirlari tespit edilmeli",
+        "Edge case'ler guvenli sekilde islenmeli",
+        "Birim testleri %95+ kod kapsami saglamali"
+      ],
+      "depends_on": [
+        "MVP-002"
+      ]
+    },
+    {
+      "id": "MVP-012",
+      "category": "rsvp-engine",
+      "priority": "critical",
+      "phase": 1,
+      "title": "Implement ORP Calculation",
+      "description": "Optimal Recognition Point (ORP) hesaplama algoritmasini implement et. Kelimenin uzunluguna gore gozun dogal odak noktasini belirle: 1 harf -> pozisyon 1, 2-5 harf -> pozisyon 2, 6-9 harf -> pozisyon 3, 10-13 harf -> pozisyon 4, 14+ harf -> pozisyon 5.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/rsvp/orp.ts"
+      ],
+      "steps": [
+        "apps/mobile/lib/rsvp/orp.ts dosyasini olustur",
+        "calculateORP(word: string): number fonksiyonunu tanimla: Kelimenin goruntulenecekhaliyle karakter sayisini hesapla",
+        "ORP pozisyon tablosunu implement et: length 1 -> index 0, length 2-5 -> index 1, length 6-9 -> index 2, length 10-13 -> index 3, length 14+ -> index 4 (0-indexed)",
+        "Turkce Unicode karakterleri dogru sayilmali: Array.from(word).length kullan",
+        "Noktalama temizleme: ORP hesaplamasi icin kelimenin basindaki ve sonundaki noktalmayi cikar",
+        "getORPCharacter(word: string): { char: string, index: number, before: string, after: string } yardimci fonksiyonunu ekle",
+        "Birim testleri yaz: farkli uzunlukta kelimeler, Turkce ozel karakterler, bos string"
+      ],
+      "e2e_tests": [
+        "'Merhaba' (7 harf) kelimesi icin ORP index 2 donmeli",
+        "'ev' (2 harf) kelimesi icin ORP index 1 donmeli",
+        "'a' (1 harf) kelimesi icin ORP index 0 donmeli",
+        "'Konstantinopolis' (16 harf) kelimesi icin ORP index 4 donmeli",
+        "'gunes' (5 harf) kelimesi icin ORP index 1 donmeli",
+        "Bos string icin ORP index 0 donmeli",
+        "getORPCharacter('Merhaba') -> { char: 'r', index: 2, before: 'Me', after: 'haba' } donmeli"
+      ],
+      "acceptance_criteria": [
+        "ORP hesaplama fonksiyonu dogru pozisyon degerlerini dondurmeli",
+        "1 harf -> 0, 2-5 -> 1, 6-9 -> 2, 10-13 -> 3, 14+ -> 4 kurali uygulanmali",
+        "Turkce ozel karakterler dogru sayilmali",
+        "Noktalama isaretleri karakter sayisina dahil edilmemeli",
+        "Edge case'ler guvenli sekilde islenmeli",
+        "getORPCharacter yardimci fonksiyonu kelimeyi ORP etrafinda dogru bolmeli"
+      ],
+      "depends_on": [
+        "MVP-002"
+      ]
+    },
+    {
+      "id": "MVP-013",
+      "category": "rsvp-engine",
+      "priority": "critical",
+      "phase": 1,
+      "title": "Build Pacer - Timing & Punctuation Delays",
+      "description": "RSVP motoru icin zamanlama hesaplama modulunu (Pacer) olustur. Her token'in ekranda kalma suresini hesapla: temel aralik = 60000 / WPM, noktalama carpanlari (virgul 1.25x, nokta 1.50x, paragraf 2.00x), uzun kelimeler icin ek sure.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/rsvp/pacer.ts",
+        "packages/shared/src/constants/rsvp-defaults.ts"
+      ],
+      "steps": [
+        "packages/shared/src/constants/rsvp-defaults.ts dosyasini kontrol et ve eksik sabitleri ekle: PUNCTUATION_MULTIPLIERS, LONG_WORD_THRESHOLD: 10, LONG_WORD_EXTRA_MS_PER_CHAR: 4, MIN_DISPLAY_MS: 50, MAX_DISPLAY_MS: 2000",
+        "apps/mobile/lib/rsvp/pacer.ts dosyasini olustur",
+        "calculateBaseInterval(wpm: number): number fonksiyonu: 60000 / wpm",
+        "calculateTokenDuration(token: RSVPToken, wpm: number, config?: PacerConfig): number implement et: base interval + noktalama carpani + uzun kelime ek sure + min/max sinirlar",
+        "calculateTimeline(tokens: RSVPToken[], wpm: number): TokenTimeline[] fonksiyonu: Tum token dizisi icin sureler ve kumulatif zamanlar",
+        "PacerConfig arayuzu tanimla: tum zamanlama parametreleri opsiyonel override",
+        "getTotalDuration ve getEstimatedReadingTime yardimci fonksiyonlari",
+        "Birim testleri: farkli WPM degerleri, noktalama carpanlari, uzun kelimeler, min/max sinirlar"
+      ],
+      "e2e_tests": [
+        "250 WPM'de base interval 240ms olmali",
+        "400 WPM'de base interval 150ms olmali",
+        "Virgullu token suresi base * 1.25 olmali",
+        "Noktali token suresi base * 1.50 olmali",
+        "Paragraf sonu token suresi base * 2.00 olmali",
+        "12 harfli kelime suresi base + (12-10)*4 = base + 8ms olmali",
+        "Token suresi MIN_DISPLAY_MS'den kucuk olmamali",
+        "Token suresi MAX_DISPLAY_MS'den buyuk olmamali",
+        "Bos token dizisi icin bos timeline donmeli"
+      ],
+      "acceptance_criteria": [
+        "Base interval dogru hesaplanmali: 60000/WPM",
+        "Tum noktalama carpanlari dogru uygulanmali",
+        "Uzun kelimeler icin ek sure hesaplanmali",
+        "Min ve max sure sinirlari uygulanmali",
+        "Timeline fonksiyonu kumulatif zamanlarla dogru dizi uretmeli",
+        "PacerConfig ile tum degerler override edilebilmeli",
+        "Performans: 10.000 token'lik dizi 10ms altinda islenmeli"
+      ],
+      "depends_on": [
+        "MVP-002",
+        "MVP-011"
+      ]
+    },
+    {
+      "id": "MVP-014",
+      "category": "rsvp-engine",
+      "priority": "critical",
+      "phase": 1,
+      "title": "Build Core RSVP Engine",
+      "description": "Ana RSVP motorunu olustur: play/pause/forward/backward kontrolleri, monotonic clock ve requestAnimationFrame tabanli zamanlayici, pozisyon takibi, oturum durum yonetimi. Motor tokenizer ve pacer modullerini birlestirerek metin akisini yonetir. Zustand store ile React entegrasyonu ve useRSVP hook'u sagla.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/rsvp/engine.ts",
+        "apps/mobile/hooks/useRSVP.ts",
+        "apps/mobile/stores/reader-store.ts"
+      ],
+      "steps": [
+        "apps/mobile/lib/rsvp/engine.ts olustur: RSVPEngine sinifini tanimla",
+        "Engine constructor: text ve RSVPConfig alarak tokenizer ile token dizisi, pacer ile timeline olustur",
+        "Engine state yonetimi: currentIndex, isPlaying, isPaused, speed (WPM), totalTokens, elapsedTime",
+        "play() metodu: requestAnimationFrame loop baslat, token zamanlama ile sirayla ilerlet, onTokenChange callback cagir",
+        "pause() metodu: loop'u iptal et, pozisyonu koru. resume() metodu: mevcut pozisyondan devam et",
+        "forward(count) ve backward(count) metodlari: sinir kontrolu ile pozisyon degistir",
+        "skipToNextSentence() ve rewindSentence() metodlari: cumle bazli navigasyon",
+        "rewindWords(count) metodu: kelime bazli geri sarma (varsayilan 5)",
+        "setSpeed(wpm) metodu: anlik hiz degisikligi, timeline'i yeniden hesapla",
+        "seekToPosition(index) ve seekToPercentage(percent) metodlari",
+        "Callback sistemi: onTokenChange, onStateChange, onComplete, onSpeedChange",
+        "destroy() metodu: requestAnimationFrame iptal, listener temizle",
+        "apps/mobile/stores/reader-store.ts olustur: Zustand store ile currentToken, currentIndex, isPlaying, speed, progress state'leri",
+        "apps/mobile/hooks/useRSVP.ts olustur: reader-store sarmalayici hook, engine lifecycle yonetimi",
+        "Performans: useRef ile engine referansi, useMemo ile token cache"
+      ],
+      "e2e_tests": [
+        "Engine olusturuldugunda token dizisi ve timeline dogru hesaplanmali",
+        "play() cagrildiginda token'lar zamanlama ile sirayla ilerlemeli",
+        "pause() ile durma ve resume() ile devam dogru calismali",
+        "forward(1) ve backward(1) pozisyonu dogru degistirmeli",
+        "skipToNextSentence() sonraki cumle basina atlamali",
+        "setSpeed(400) cagrildiginda hiz aninda degismeli",
+        "Metnin sonuna ulasildiginda onComplete callback cagrilmali",
+        "destroy() sonrasi requestAnimationFrame loop durmali",
+        "Bos metin ile engine olusturuldugunda hata firlatmamali"
+      ],
+      "acceptance_criteria": [
+        "RSVP engine play/pause/resume islemleri dogru calismali",
+        "Forward/backward navigasyon calismali",
+        "requestAnimationFrame tabanli zamanlayici akici token gecisi saglamali",
+        "Anlik hiz degisikligi mevcut pozisyondan devam etmeli",
+        "Pozisyon takibi dogru hesaplanmali",
+        "Callback sistemi tum state degisikliklerini bildirmeli",
+        "Zustand store ile React state senkronizasyonu saglanmali",
+        "useRSVP hook temiz lifecycle yonetimi yapmali",
+        "Engine 10.000+ token'lik metinlerde performansli calismali"
+      ],
+      "depends_on": [
+        "MVP-011",
+        "MVP-012",
+        "MVP-013"
+      ]
+    },
+    {
+      "id": "MVP-015",
+      "category": "mobile-ui",
+      "priority": "critical",
+      "phase": 1,
+      "title": "RSVP Reader - Word Display with ORP Highlighting",
+      "description": "RSVP okuyucunun ana bileseni olan kelime gosterim ekranini olustur. Buyuk ve merkezi kelime gosterimi, ORP karakterinin yapilandirilabilir renkte vurgulanmasi, Reanimated 3 ile yumusak gecis animasyonlari. Kelime gosteriminde sol taraf (ORP oncesi), ORP karakteri (vurgulu) ve sag taraf (ORP sonrasi) olarak uc bolum halinde hizalama.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/components/rsvp/WordDisplay.tsx",
+        "apps/mobile/components/rsvp/RSVPPlayer.tsx"
+      ],
+      "steps": [
+        "apps/mobile/package.json dosyasina react-native-reanimated (v3) bagimliligini ekle, babel.config.js'e reanimated plugin ekle",
+        "apps/mobile/components/rsvp/WordDisplay.tsx olustur: Merkezi kelime gosterim bileseni",
+        "Kelimeyi uc bolume ayir: ORP oncesi (sol), ORP karakteri (merkez/vurgulu), ORP sonrasi (sag). getORPCharacter fonksiyonunu kullan",
+        "ORP hizalama sistemi: ORP karakteri her zaman ekranin yatay merkezinde sabit kalmali. Sol kisim ORP'nin soluna, sag kisim ORP'nin sagina yerlesmeli",
+        "Stil yapilandirmasi: fontSize (varsayilan 32, kullanici ayarlarindan), fontFamily, backgroundColor, textColor, orpColor (varsayilan #FF6B35)",
+        "Reanimated 3 ile gecis animasyonu: Yeni kelime geldiginde hafif opacity fade veya scale animasyonu (50-100ms). useSharedValue, useAnimatedStyle, withTiming kullan",
+        "Dark mode destegi: Tema renklerine gore otomatik arka plan ve metin rengi degisimi",
+        "apps/mobile/components/rsvp/RSVPPlayer.tsx olustur: WordDisplay'i useRSVP hook ile baglayan sarmalayici bilesen",
+        "RSVPPlayer'da tam ekran modu: StatusBar gizleme, safe area inset'leri uygulama",
+        "Erisilebilirlik: accessibilityLabel ile mevcut kelimeyi screen reader'a bildir"
+      ],
+      "e2e_tests": [
+        "WordDisplay bileseni bir kelime verildiginde ekranda dogru gostermeli",
+        "ORP karakteri farkli renkte (#FF6B35) vurgulanmali",
+        "ORP karakteri ekranin yatay merkezinde sabit kalmali",
+        "Kelime degistiginde yumusak gecis animasyonu gorunmeli",
+        "Uzun kelimeler ekran genisligine sigmali",
+        "Dark mode aktifken arka plan koyu, metin acik renkte olmali",
+        "RSVPPlayer engine ile baglandiginda token degisikliklerini gercek zamanli yansitmali"
+      ],
+      "acceptance_criteria": [
+        "Kelime ekranin merkezinde buyuk ve okunakli fontla gosterilmeli",
+        "ORP karakteri yapilandirilabilir renkte vurgulanmali",
+        "ORP karakteri her zaman sabit yatay pozisyonda olmali",
+        "Reanimated 3 ile akici gecis animasyonlari uygulanmali",
+        "Font boyutu, renk ve tema kullanici ayarlarina gore degisebilmeli",
+        "Dark/light mode desteklenmeli",
+        "RSVPPlayer useRSVP hook ile entegre calismali"
+      ],
+      "depends_on": [
+        "MVP-012",
+        "MVP-014"
+      ]
+    },
+    {
+      "id": "MVP-016",
+      "category": "mobile-ui",
+      "priority": "critical",
+      "phase": 1,
+      "title": "RSVP Reader - Playback Controls",
+      "description": "RSVP okuyucu icin oynatma kontrol bilesenlerini ve jest (gesture) destegini olustur. Play/Pause butonu, geri sarma (1 cumle, 5 kelime), ileri atlama, jest destegi (merkeze dokunma: play/pause, sola kaydirma: geri, saga kaydirma: ileri, cift dokunma: tam ekran). Reader ekranini kontroller ve WordDisplay ile entegre et.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/components/rsvp/RSVPControls.tsx",
+        "apps/mobile/app/reader/[id].tsx"
+      ],
+      "steps": [
+        "apps/mobile/package.json dosyasina react-native-gesture-handler bagimliligini ekle",
+        "apps/mobile/components/rsvp/RSVPControls.tsx olustur: Oynatma kontrol cubugu bileseni",
+        "Play/Pause butonu: Buyuk merkezi buton, duruma gore play veya pause ikonu. onPress ile engine.play() veya engine.pause()",
+        "Geri sarma butonu (sol): Varsayilan 1 cumle geri sar. Uzun basma ile 5 kelime geri sar",
+        "Ileri atlama butonu (sag): Sonraki cumleye atla. Uzun basma ile 5 kelime ileri",
+        "Gesture handler entegrasyonu: GestureDetector ile WordDisplay alanina jest destegi ekle",
+        "Tap gesture (tek dokunma): Play/Pause toggle",
+        "Swipe left gesture: 1 cumle geri sar",
+        "Swipe right gesture: Sonraki cumleye atla",
+        "Double tap gesture: Tam ekran modu toggle",
+        "Haptic feedback: Her kontrol etkilesiminde hafif titresim (expo-haptics), ayarlardan devre disi birakilabilir",
+        "apps/mobile/app/reader/[id].tsx olustur: Route params ile book_id ve chapter_id al, icerigi Supabase'den cek, RSVPPlayer ve RSVPControls'u birlestir",
+        "Reader ekraninda header: Kitap adi, bolum numarasi, geri butonu",
+        "Reader ekranindan cikista okuma oturumunu kaydet (reading_sessions tablosu)",
+        "expo-keep-awake ile okuma sirasinda ekrani acik tut",
+        "Kontrol cubugu otomatik gizleme: 3 saniye sonra gizle, dokunma ile tekrar goster"
+      ],
+      "e2e_tests": [
+        "Play butonuna tiklandiginda RSVP okuma baslamali, ikon pause'a donmeli",
+        "Pause butonuna tiklandiginda okuma durmali, ikon play'e donmeli",
+        "Geri sarma butonuna tiklandiginda onceki cumlenin basina donmeli",
+        "Ileri atlama butonuna tiklandiginda sonraki cumlenin basina atlamali",
+        "Ekranin merkezine tek dokunma ile play/pause toggle olmali",
+        "Sola kaydirma jestiyle geri sarilmali",
+        "Saga kaydirma jestiyle ileri atlanmali",
+        "Cift dokunma ile kontroller gizlenmeli/gosterilmeli",
+        "Reader ekrani acildiginda kitap icerigi yuklenmeli",
+        "Reader ekranindan geri cikildiginda okuma oturumu kaydedilmeli"
+      ],
+      "acceptance_criteria": [
+        "Play/Pause kontrolu dogru calismali ve ikon duruma gore degismeli",
+        "Geri sarma ve ileri atlama hem buton hem jest ile calismali",
+        "Gesture handler jestleri dogru algilamali ve cakisma olmamali",
+        "Haptic feedback etkilesimlerde calismali (devre disi birakilabilir)",
+        "Reader ekrani kitap icerigini Supabase'den yuklemeli",
+        "Okuma oturumu cikista kaydedilmeli",
+        "Ekran kararmasi okuma sirasinda engellenmeli",
+        "Kontroller otomatik gizlenme/gosterilme davranisi calismali"
+      ],
+      "depends_on": [
+        "MVP-014",
+        "MVP-015",
+        "MVP-019"
+      ]
+    },
+    {
+      "id": "MVP-017",
+      "category": "mobile-ui",
+      "priority": "high",
+      "phase": 1,
+      "title": "RSVP Reader - Speed Slider",
+      "description": "RSVP okuyucu icin WPM hiz ayar kaydiricisiniolustur. 150-1200 WPM araliginda ayarlanabilir slider, anlik hiz degisikligi, mevcut WPM degeri gosterimi, uzun basma ile overlay gorunumu.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/components/rsvp/SpeedSlider.tsx"
+      ],
+      "steps": [
+        "apps/mobile/components/rsvp/SpeedSlider.tsx olustur",
+        "Slider bileseni: @react-native-community/slider veya ozel Reanimated tabanli slider. min: 150, max: 1200, step: 10",
+        "Mevcut WPM degerini slider'in ustunde buyuk fontla goster (orn: '350 WPM')",
+        "Slider deger degistiginde engine.setSpeed(wpm) cagir - debounce ile (50ms)",
+        "Slider tamamlandiginda son degeri kaydet ve haptic feedback ver",
+        "Hiz preset butonlari: Yavas (200), Normal (300), Hizli (450), Cok Hizli (600)",
+        "Uzun basma overlay: Tam ekran overlay ile buyuk slider goster",
+        "Renk gradyani: Slider track'inde hiza gore renk degisimi (yesil->sari->turuncu->kirmizi)",
+        "Erisilebilirlik: accessibilityLabel='Okuma hizi', accessibilityValue ile mevcut WPM"
+      ],
+      "e2e_tests": [
+        "Slider varsayilan olarak kullanicinin base_wpm degerinde baslamali",
+        "Slider surukleyerek WPM degeri degistiginde gosterge guncellenmeli",
+        "WPM degeri degistiginde RSVP engine hizi aninda degismeli",
+        "Preset butonlarina tiklandiginda slider ve WPM dogru degere atlamali",
+        "Slider minimum 150, maksimum 1200 WPM araliginda kalmali",
+        "Uzun basma ile overlay acilmali",
+        "Overlay disina tiklandiginda overlay kapanmali"
+      ],
+      "acceptance_criteria": [
+        "WPM slider 150-1200 araliginda calismali",
+        "Anlik hiz degisikligi RSVP engine'e yansimali",
+        "Mevcut WPM degeri gorunur sekilde gosterilmeli",
+        "Preset hiz butonlari calismali",
+        "Uzun basma overlay gorunumu calismali",
+        "Debounce ile performans optimize edilmeli",
+        "Erisilebilirlik ozellikleri tanimlanmis olmali"
+      ],
+      "depends_on": [
+        "MVP-014"
+      ]
+    },
+    {
+      "id": "MVP-018",
+      "category": "mobile-ui",
+      "priority": "high",
+      "phase": 1,
+      "title": "RSVP Reader - Progress Bar",
+      "description": "RSVP okuyucu icin ilerleme cubugu bilesenini olustur. Mevcut pozisyon/toplam token sayisi gosterimi, yuzdelik ilerleme, bolum bilgisi, tahmini kalan sure. Dokunarak pozisyon atlama (scrubbing) destegi.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/components/rsvp/ProgressBar.tsx"
+      ],
+      "steps": [
+        "apps/mobile/components/rsvp/ProgressBar.tsx olustur",
+        "Ilerleme cubugu: Yatay bar, doluluk orani (mevcut index / toplam token), Reanimated ile akici doluluk animasyonu",
+        "Yuzde gosterimi: '%42' formatinda mevcut ilerleme yuzdesi",
+        "Pozisyon bilgisi: 'Kelime 1.250 / 3.400' formatinda",
+        "Bolum bilgisi: 'Bolum 3 / 12' formatinda",
+        "Tahmini kalan sure: Mevcut WPM ve kalan kelime sayisina gore 'Tahmini 5 dk kaldi'",
+        "Ilerleme cubuguna dokunarak belirli pozisyona atlama (scrubbing): engine.seekToPercentage cagir",
+        "Bolum siniri marker'lari: Cubugun uzerinde kucuk isaretle bolum sinirlarini goster",
+        "Minimal mod: Okuma sirasinda ince cubuk, duraklatildiginda detayli bilgi"
+      ],
+      "e2e_tests": [
+        "Ilerleme cubugu mevcut pozisyona gore dogru doluluk orani gostermeli",
+        "Token ilerledikce cubuk akici sekilde artmali",
+        "Yuzde degeri dogru hesaplanmali",
+        "Bolum bilgisi dogru gosterilmeli",
+        "Tahmini kalan sure WPM'e gore dogru hesaplanmali",
+        "Ilerleme cubuguna dokunarak o pozisyona atlanabilmeli",
+        "Metnin sonuna yaklasildiginda cubuk %100'e yaklasmali"
+      ],
+      "acceptance_criteria": [
+        "Ilerleme cubugu gercek zamanli okuma pozisyonunu yansitmali",
+        "Yuzde, kelime sayisi, bolum bilgisi ve tahmini sure gosterilmeli",
+        "Cubuk animasyonlari akici olmali (60fps)",
+        "Dokunarak pozisyon atlama calismali",
+        "Minimal ve detayli mod desteklenmeli",
+        "Bolum siniri marker'lari gosterilmeli"
+      ],
+      "depends_on": [
+        "MVP-014"
+      ]
+    },
+    {
+      "id": "MVP-019",
+      "category": "mobile-ui",
+      "priority": "critical",
+      "phase": 1,
+      "title": "Setup Navigation Structure with Expo Router",
+      "description": "Expo Router ile dosya tabanli navigasyon yapisini kur. (auth) grup rotalari (login, register, forgot-password), (tabs) grup rotalari (home, library, stats, profile) ile tab bar, reader/[id] dinamik rota, calibration, quiz/[id] ve upload rotalarini tanimla. Tab bar ikonlari ve auth guard yonlendirmelerini yapilandir.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/app/_layout.tsx",
+        "apps/mobile/app/(tabs)/_layout.tsx",
+        "apps/mobile/app/(tabs)/index.tsx",
+        "apps/mobile/app/(tabs)/library.tsx",
+        "apps/mobile/app/(tabs)/stats.tsx",
+        "apps/mobile/app/(tabs)/profile.tsx",
+        "apps/mobile/app/reader/[id].tsx",
+        "apps/mobile/app/calibration.tsx",
+        "apps/mobile/app/quiz/[id].tsx",
+        "apps/mobile/app/upload.tsx"
+      ],
+      "steps": [
+        "apps/mobile/app/_layout.tsx olustur: Kok layout, useAuth hook ile auth durumunu kontrol et. Authenticated degilse (auth) grubuna, authenticated ise (tabs) grubuna yonlendir",
+        "Kok layout'ta global providerlari ekle: SafeAreaProvider, GestureHandlerRootView, StatusBar",
+        "expo-splash-screen ile auth durumu yuklenene kadar splash screen goster",
+        "apps/mobile/app/(tabs)/_layout.tsx olustur: Tabs navigator ile 4 tab: Ana Sayfa (index), Kutuphane (library), Istatistikler (stats), Profil (profile)",
+        "Tab bar yapilandirmasi: Her tab icin ikon (Ionicons), Turkce label, active/inactive renkleri",
+        "Tab ikonlari: Ana Sayfa -> home, Kutuphane -> library, Istatistikler -> stats-chart, Profil -> person",
+        "apps/mobile/app/(tabs)/index.tsx olustur: Ana sayfa placeholder. 'FastRead'e Hos Geldiniz' basligi",
+        "apps/mobile/app/(tabs)/library.tsx olustur: Kutuphane placeholder",
+        "apps/mobile/app/(tabs)/stats.tsx olustur: Istatistikler placeholder",
+        "apps/mobile/app/(tabs)/profile.tsx olustur: Profil placeholder",
+        "apps/mobile/app/reader/[id].tsx olustur: Reader ekrani placeholder. useLocalSearchParams ile id parametresini al",
+        "apps/mobile/app/calibration.tsx olustur: Kalibrasyon ekrani placeholder",
+        "apps/mobile/app/quiz/[id].tsx olustur: Quiz ekrani placeholder",
+        "apps/mobile/app/upload.tsx olustur: Dosya yukleme ekrani placeholder",
+        "Deep linking yapilandirmasi: app.json'da scheme tanimla",
+        "Gecis animasyonlari: Stack ekranlari icin slide, modal ekranlar icin modal presentation"
+      ],
+      "e2e_tests": [
+        "Authenticate olmamis kullanici uygulamayi actiginda login ekranini gormeli",
+        "Authenticate olmus kullanici uygulamayi actiginda ana sayfa gormeli",
+        "Alt tab bar'da 4 tab gorunmeli: Ana Sayfa, Kutuphane, Istatistikler, Profil",
+        "Her tab'a tiklandiginda ilgili ekran gosterilmeli",
+        "Aktif tab ikonu farkli renkte vurgulanmali",
+        "reader/123 rotasina navigate edildiginde reader ekrani acilmali ve id alinmali",
+        "calibration rotasina navigate edildiginde kalibrasyon ekrani acilmali",
+        "Auth state degistiginde yonlendirme otomatik calismali"
+      ],
+      "acceptance_criteria": [
+        "Expo Router dosya tabanli navigasyon yapisi kurulmus olmali",
+        "(auth) ve (tabs) grup rotalari ayrilmis olmali",
+        "Auth guard ile authenticate olmamis kullanicilar (auth) grubuna yonlendirilmeli",
+        "Tab bar 4 tab ile calismali, Turkce label ve ikonlari olmali",
+        "Dinamik rotalar ([id]) parametreleri dogru almali",
+        "Reader ekrani fullscreen/modal olarak acilmali",
+        "Splash screen auth yuklemesine kadar gosterilmeli",
+        "Tum placeholder ekranlar navigasyon testleri icin hazir olmali"
+      ],
+      "depends_on": [
+        "MVP-001"
+      ]
+    },
+    {
+      "id": "MVP-020",
+      "category": "calibration",
+      "priority": "high",
+      "phase": 2,
+      "title": "Create Calibration Test Passages",
+      "description": "Kalibrasyon testi icin yaklasik 200 kelimelik Turkce okuma parcalari olustur. Uc zorluk seviyesi (kolay, orta, zor) icin birer parca hazirla. Her parca icin 3 anlama sorusu (coktan secmeli) ve puanlama mantigini tanimla. Parcalar genel kultur, bilim ve edebiyat alanlarindan secilmeli.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/calibration/test-passages.ts",
+        "packages/shared/src/types/calibration.ts"
+      ],
+      "steps": [
+        "packages/shared/src/types/calibration.ts olustur: CalibrationPassage, CalibrationQuestion, CalibrationOption, CalibrationResult, CalibrationDifficulty enum arayuzlerini tanimla",
+        "CalibrationPassage arayuzu: id, title, content, difficulty, word_count, questions, estimated_reading_time_seconds",
+        "CalibrationQuestion arayuzu: id, question_text, options, correct_option_id, explanation",
+        "CalibrationOption arayuzu: id, text, is_correct",
+        "apps/mobile/lib/calibration/test-passages.ts olustur",
+        "Kolay seviye parca (~200 kelime): Gunluk hayattan basit bir konu (orn: Turk kahve kulturu). Kisa cumleler, yaygin kelimeler. 3 anlama sorusu: 1 detay, 1 ana fikir, 1 cikarim",
+        "Orta seviye parca (~200 kelime): Bilimsel veya tarihsel bir konu (orn: fotosentez sureci). Orta uzunlukta cumleler, alan terimleri. 3 soru: 1 detay, 1 neden-sonuc, 1 karsilastirma",
+        "Zor seviye parca (~200 kelime): Felsefi veya akademik bir konu (orn: bilgi felsefesi). Uzun ve karmasik cumleler, soyut kavramlar. 3 soru: 1 analiz, 1 sentez, 1 degerlendirme",
+        "Her soru icin 4 secenek tanimla: 1 dogru, 3 yanlis (mantikli celdirici secenekler)",
+        "Her dogru cevap icin kisa aciklama ekle",
+        "calculateComprehensionScore fonksiyonu: 0-100 arasi puan dondur",
+        "CALIBRATION_PASSAGES sabit dizisi ve getPassageByDifficulty helper fonksiyonunu disa aktar"
+      ],
+      "e2e_tests": [
+        "Her zorluk seviyesi icin bir parca erisilebilir olmali (toplam 3 parca)",
+        "Her parca yaklasik 200 kelime icermeli",
+        "Her parca icin tam 3 soru bulunmali",
+        "Her soru icin tam 4 secenek bulunmali ve yalnizca 1 tanesi dogru olmali",
+        "calculateComprehensionScore 3/3 dogru icin 100, 2/3 icin ~66.67, 0/3 icin 0 donmeli",
+        "getPassageByDifficulty('easy') kolay seviye parcayi donmeli",
+        "Tum parca metinleri Turkce olmali"
+      ],
+      "acceptance_criteria": [
+        "3 farkli zorluk seviyesinde kalibrasyon parcalari hazirlanmis olmali",
+        "Her parca yaklasik 200 kelime olmali",
+        "Her parca icin 3 coktan secmeli anlama sorusu tanimlanmis olmali",
+        "Sorular farkli bilissel seviyeleri test etmeli",
+        "Puanlama fonksiyonu dogru hesaplama yapmali",
+        "TypeScript tipleri kalibrasyon veri yapisini tam olarak tanimlamali",
+        "Metinler Turkce dilbilgisi kurallarina uygun olmali"
+      ],
+      "depends_on": [
+        "MVP-002"
+      ]
+    },
+    {
+      "id": "MVP-021",
+      "category": "calibration",
+      "priority": "high",
+      "phase": 2,
+      "title": "Implement WPM Calculator & Recommendation Engine",
+      "description": "Kalibrasyon testinden elde edilen zamanli okuma verisini kullanarak WPM hesaplama ve baslangic WPM onerme motorunu implement et. Okuma suresi ve kelime sayisindan ham WPM hesapla, anlama puanini faktor olarak dahil et ve kullaniciya onerilen baslangic WPM degerini dondur.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/calibration/calculator.ts"
+      ],
+      "steps": [
+        "apps/mobile/lib/calibration/calculator.ts olustur",
+        "calculateRawWPM(wordCount, readingTimeSeconds): Ham WPM = (wordCount / readingTimeSeconds) * 60",
+        "calculateComprehensionFactor(comprehensionScore): Anlama puanina gore carpan: %100 -> 1.0, %80 -> 0.95, %60 -> 0.85, %40 -> 0.70, %20 -> 0.55, %0 -> 0.40. Lineer interpolasyon",
+        "calculateRecommendedWPM(rawWPM, comprehensionScore): recommendedWPM = rawWPM * comprehensionFactor. 10'un katina yuvarla. MIN 150, MAX 800 siniri",
+        "getSpeedCategory(wpm): 150-200 'Baslangic', 200-300 'Ortalama', 300-450 'Hizli', 450-600 'Cok Hizli', 600+ 'Uzman' - label, description, color dondur",
+        "getImprovementTips(wpm, comprehensionScore): Turkce iyilestirme onerileri dondur",
+        "performCalibration(wordCount, readingTimeSeconds, comprehensionScore): Tum hesaplamalari birlestir ve CalibrationResult objesi dondur",
+        "Edge case kontrolleri: readingTimeSeconds <= 0 hata firlat, comprehensionScore 0-100 arasi, wordCount > 0"
+      ],
+      "e2e_tests": [
+        "200 kelime, 60 saniye -> rawWPM = 200 olmali",
+        "200 kelime, 48 saniye -> rawWPM = 250 olmali",
+        "%100 anlama puani ile comprehensionFactor = 1.0 olmali",
+        "%60 anlama puani ile comprehensionFactor = 0.85 olmali",
+        "rawWPM 300, comprehensionScore %80 -> recommendedWPM yaklasik 285 olmali",
+        "Cok dusuk WPM hesaplanirsa MIN_WPM (150) dondurmeli",
+        "Cok yuksek WPM hesaplanirsa MAX_WPM (800) dondurmeli",
+        "getSpeedCategory(250) -> 'Ortalama' donmeli",
+        "readingTimeSeconds = 0 ile cagrildiginda hata firlatmali"
+      ],
+      "acceptance_criteria": [
+        "Ham WPM dogru hesaplanmali (kelime sayisi / sure * 60)",
+        "Anlama puani WPM onerisini etkilemeli",
+        "Onerilen WPM 150-800 araliginda sinirlandirilmali",
+        "WPM 10'un katina yuvarlanmali",
+        "Hiz kategorisi Turkce etiket ve aciklama ile donmeli",
+        "Iyilestirme onerileri Turkce ve baglama uygun olmali",
+        "Edge case'ler guvenli sekilde yonetilmeli"
+      ],
+      "depends_on": [
+        "MVP-020"
+      ]
+    },
+    {
+      "id": "MVP-022",
+      "category": "mobile-ui",
+      "priority": "high",
+      "phase": 2,
+      "title": "Build Calibration Screen UI",
+      "description": "Kalibrasyon ekraninin kullanici arayuzunu olustur. Adim adim akis: zorluk secimi -> parca gosterimi ve zamanlama -> anlama quizi -> sonuc ve onerilen WPM gosterimi -> Supabase'e kaydetme. Temiz ve motive edici tasarim, ilerleme gostergesi ve animasyonlar.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/app/calibration.tsx",
+        "apps/mobile/hooks/useCalibration.ts",
+        "apps/mobile/components/calibration/CalibrationPassage.tsx",
+        "apps/mobile/components/calibration/CalibrationResult.tsx"
+      ],
+      "steps": [
+        "apps/mobile/hooks/useCalibration.ts olustur: Kalibrasyon akisini yoneten hook. State: currentStep (intro, reading, quiz, result), selectedDifficulty, startTime, endTime, answers, result",
+        "Hook fonksiyonlari: selectDifficulty, startReading, finishReading, answerQuestion, submitQuiz, saveResult, resetCalibration",
+        "apps/mobile/app/calibration.tsx olustur: Ana kalibrasyon ekrani, currentStep'e gore adimlari goster",
+        "Adim 1 - Giris: 'Okuma Hizini Olcelim' basligi, aciklama metni, zorluk secimi (Kolay, Orta, Zor), 'Basla' butonu",
+        "Adim 2 - Okuma: CalibrationPassage bileseni. Metin ScrollView icinde, ust kisimda timer (mm:ss), alt kisimda 'Okudum, Devam Et' butonu",
+        "apps/mobile/components/calibration/CalibrationPassage.tsx olustur: Parca basligi, zorluk badge'i, metin icerigi, animasyonlu timer",
+        "Adim 3 - Quiz: Her soru icin soruyu ve 4 secenegi goster, secilen cevabi isaretle, 'Sonraki Soru' butonu, 'Sonuclari Gor' butonu",
+        "Adim 4 - Sonuc: CalibrationResult bileseni. Ham WPM, anlama puani, onerilen WPM (buyuk font), hiz kategorisi, iyilestirme onerileri",
+        "apps/mobile/components/calibration/CalibrationResult.tsx olustur: counting up efekti ile sonuc gosterimi",
+        "Sonuc ekraninda 'Bu Hizla Basla' butonu: Onerilen WPM'i base_wpm olarak kaydet",
+        "Sonuc ekraninda 'Tekrar Dene' butonu: Kalibrasyonu bastan baslat",
+        "Supabase'e kaydetme: calibrations tablosuna insert",
+        "Adim gostergesi: Step indicator (4 nokta)",
+        "Adimlar arasi gecis animasyonlari"
+      ],
+      "e2e_tests": [
+        "Kalibrasyon ekrani acildiginda giris adimi gosterilmeli",
+        "Zorluk secilip 'Basla' tiklandiginda okuma adimina gecilmeli",
+        "Okuma sirasinda timer calismali",
+        "'Okudum' tiklandiginda sure kaydedilmeli ve quiz adimina gecilmeli",
+        "Quiz'de sorular gosterilmeli ve secenek secilebilmeli",
+        "Tum sorular cevaplandiktan sonra sonuc adimina gecilmeli",
+        "Sonuc ekraninda ham WPM, anlama puani ve onerilen WPM gosterilmeli",
+        "'Bu Hizla Basla' tiklandiginda base_wpm guncellenmeli",
+        "Kalibrasyon sonucu Supabase calibrations tablosuna kaydedilmeli",
+        "'Tekrar Dene' tiklandiginda giris adimina donulmeli"
+      ],
+      "acceptance_criteria": [
+        "4 adimli kalibrasyon akisi calisiyor olmali",
+        "3 zorluk seviyesi secilebilmeli",
+        "Okuma suresi dogru olculebilmeli (timer)",
+        "Quiz sorulari gosterilmeli ve cevaplanabilmeli",
+        "Sonuc ekrani ham WPM, anlama puani ve onerilen WPM gostermeli",
+        "Onerilen WPM kullanicinin profiline kaydedilebilmeli",
+        "Kalibrasyon sonucu Supabase'e kaydedilmeli",
+        "Adim gostergesi ve gecis animasyonlari calismali",
+        "Turkce arayuz metinleri kullanilmis olmali"
+      ],
+      "depends_on": [
+        "MVP-020",
+        "MVP-021",
+        "MVP-005",
+        "MVP-019"
+      ]
+    },
+    {
+      "id": "MVP-023",
+      "category": "database",
+      "priority": "high",
+      "phase": 2,
+      "title": "Setup Supabase Storage for Catalog Content",
+      "description": "Supabase Storage'da kitap icerik dosyalari ve kapak gorselleri icin depolama bucket'larini olustur. Erisim politikalarini tanimla: kapak gorselleri herkese acik, kitap icerikleri yalnizca authenticate olmus kullanicilara acik. Kullanici yuklemeleri icin ayri bucket politikalari.",
+      "passes": false,
+      "files_to_modify": [
+        "supabase/migrations/003_storage_buckets.sql"
+      ],
+      "steps": [
+        "'book-covers' bucket'i olustur: public: true, dosya boyutu siniri: 5MB, MIME: image/jpeg, image/png, image/webp",
+        "'book-content' bucket'i olustur: public: false, dosya boyutu siniri: 50MB, MIME: text/plain, application/epub+zip, application/pdf",
+        "'user-uploads' bucket'i olustur: public: false, dosya boyutu siniri: 50MB, kullanici bazli klasor yapisi: user_id/dosya_adi",
+        "'avatars' bucket'i olustur: public: true, dosya boyutu siniri: 2MB, MIME: image/jpeg, image/png, image/webp",
+        "book-covers politikasi: SELECT herkes, INSERT/UPDATE/DELETE kitap sahibi veya service_role",
+        "book-content politikasi: SELECT authenticated, INSERT/UPDATE/DELETE kitap sahibi veya service_role",
+        "user-uploads politikasi: SELECT/INSERT/UPDATE/DELETE WHERE foldername = auth.uid()",
+        "avatars politikasi: SELECT herkes, INSERT/UPDATE/DELETE WHERE foldername = auth.uid()",
+        "RLS politikalarini storage.objects tablosu uzerinde SQL ile tanimla"
+      ],
+      "e2e_tests": [
+        "book-covers bucket public erisime acik olmali",
+        "book-content bucket yalnizca authenticated erisime acik olmali",
+        "user-uploads bucket kullanici bazli erisim kisitlamali olmali",
+        "avatars bucket public okuma, kullanici bazli yazma izni olmali",
+        "Anonymous kullanici book-content'ten dosya indirememeli",
+        "Authenticated kullanici baska kullanicinin user-uploads klasorunden dosya okuyamamali",
+        "5MB'dan buyuk kapak gorseli yuklenmemeli"
+      ],
+      "acceptance_criteria": [
+        "4 storage bucket (book-covers, book-content, user-uploads, avatars) olusturulmus olmali",
+        "Her bucket icin dosya boyutu sinirlari tanimlanmis olmali",
+        "Her bucket icin MIME tipi kisitlamalari uygulanmis olmali",
+        "RLS politikalari dogru erisim kontrolu saglamali",
+        "Public bucket'lar anonim erisime acik olmali",
+        "Private bucket'lar yalnizca yetkilendirilmis erisime acik olmali",
+        "Kullanici bazli klasor erisim politikalari calismali"
+      ],
+      "depends_on": [
+        "MVP-003"
+      ]
+    },
+    {
+      "id": "MVP-024",
+      "category": "content",
+      "priority": "high",
+      "phase": 2,
+      "title": "Seed Catalog with Initial Content",
+      "description": "Uygulama kataloguna baslangic icerigi ekle: 5 okuma alistirmasi (kisa), 3 kamu mali edebi eser ve 2 kisisel gelisim parcasi. Her kitap icin metadata (yazar, zorluk, kelime sayisi, kategori) ve bolum iceriklerini hazirla. Kategorileri seed et.",
+      "passes": false,
+      "files_to_modify": [
+        "supabase/migrations/004_seed_catalog.sql",
+        "supabase/seed-content/"
+      ],
+      "steps": [
+        "categories tablosunu seed et: Egitim, Kisisel Gelisim, Edebiyat, Bilim, Tarih, Felsefe, Teknoloji, Saglik",
+        "5 kisa okuma alistirmasi olustur (her biri 500-1000 kelime): Farkli zorluk seviyelerinde, farkli kategorilerden. Orn: 'Hizli Okuma Nedir?' (beginner), 'Goz Hareketleri ve Okuma' (intermediate), 'Bilissel Yukleme Teorisi' (advanced)",
+        "3 kamu mali edebi eser olustur (her biri 2000-5000 kelime): Turkce edebiyattan. Orn: Omer Seyfettin - 'Kasagi', Sait Faik - kisa hikaye, Refik Halit Karay - kisa hikaye. Birden fazla bolume ayir",
+        "2 kisisel gelisim parcasi olustur (her biri 1000-2000 kelime): Orn: 'Zaman Yonetimi Teknikleri', 'Etkili Ogrenme Stratejileri'",
+        "Her kitap icin metadata hazirla: title, author, description (100-200 kelime), difficulty, word_count, category_id",
+        "Her kitap icin bolum icerikleri olustur: book_chapters tablosuna INSERT, chapter_number, title, content, word_count alanlariyla",
+        "books tablosuna 10 kitap kaydi INSERT et: metadata ile birlikte",
+        "book_chapters tablosuna tum bolum icerikleri INSERT et",
+        "Kelime sayilarini dogru hesapla ve word_count alanlarini guncelle",
+        "supabase/seed-content/ dizini olustur: Her kitabin metin icerigini ayri dosyalarda sakla (referans icin)"
+      ],
+      "e2e_tests": [
+        "8 kategori basariyla olusturulmus olmali",
+        "10 kitap basariyla insert edilmis olmali",
+        "Her kitabin en az 1 bolumu olmali",
+        "Kitaplarin word_count degerleri pozitif ve mantikli olmali",
+        "Her kitabin bir kategorisi olmali (category_id NOT NULL)",
+        "Zorluk seviyeleri dagitilmis olmali (beginner, intermediate, advanced)",
+        "Tum kitaplar is_public: true olmali",
+        "book_chapters icerikleri bos olmamali"
+      ],
+      "acceptance_criteria": [
+        "8 kategori Turkce isimlerle olusturulmus olmali",
+        "5 okuma alistirmasi, 3 edebi eser, 2 kisisel gelisim parcasi eklenmis olmali (toplam 10)",
+        "Her kitap icin title, author, description, difficulty, word_count, category_id tanimlanmis olmali",
+        "Her kitap en az 1 bolum icerigine sahip olmali",
+        "Kitap zorluklari farkli seviyelerde dagitilmis olmali",
+        "Tum icerikler Turkce olmali",
+        "Kelime sayilari dogru hesaplanmis olmali"
+      ],
+      "depends_on": [
+        "MVP-003",
+        "MVP-023"
+      ]
+    },
+    {
+      "id": "MVP-025",
+      "category": "mobile-ui",
+      "priority": "high",
+      "phase": 2,
+      "title": "Build Library Screen - Catalog Tab",
+      "description": "Kutuphane ekraninin katalog sekmesini olustur. Grid/list gorunumunde katalog kitaplari, her kitap icin kapak, baslik, yazar, zorluk badge'i, kelime sayisi ve okuma ilerlemesi gosteren kitap kartlari. Supabase'den kitap verilerini cekme, sayfalama ve yenileme destegi.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/app/(tabs)/library.tsx",
+        "apps/mobile/components/library/BookCard.tsx",
+        "apps/mobile/components/library/CatalogList.tsx",
+        "apps/mobile/hooks/useBooks.ts",
+        "apps/mobile/stores/library-store.ts"
+      ],
+      "steps": [
+        "apps/mobile/stores/library-store.ts olustur: Zustand store ile books, userBooks, isLoading, error, viewMode (grid/list), selectedCategory state'lerini yonet",
+        "apps/mobile/hooks/useBooks.ts olustur: Supabase'den kitaplari cekme hook'u. supabase.from('books').select('*, categories(name, slug)').eq('is_public', true) sorgusu. Sayfalama (limit/offset), pull-to-refresh, loading state",
+        "useBooks hook'a kullanici kitaplarini cekme ekle: supabase.from('user_books').select('*, books(*)').eq('user_id', userId)",
+        "apps/mobile/components/library/BookCard.tsx olustur: Kitap karti bileseni. Kapak gorseli (Image veya placeholder), baslik (Text, max 2 satir), yazar (Text, gri renk), zorluk badge'i (beginner: yesil, intermediate: turuncu, advanced: kirmizi), kelime sayisi ('2.500 kelime'), okuma ilerlemesi (user_books varsa progress bar)",
+        "BookCard'a onPress prop ekle: Kitap detay sayfasina yonlendirme (router.push(/book/[id]))",
+        "apps/mobile/components/library/CatalogList.tsx olustur: FlatList veya FlashList ile kitap listesi. Grid modu (numColumns: 2) ve list modu destegi. Empty state ('Kitap bulunamadi'), loading skeleton, pull-to-refresh",
+        "apps/mobile/app/(tabs)/library.tsx dosyasini guncelle: Ust kisimda tab secicisi (Katalog / Yuklemelerim), gorunum modu toggle (grid/list ikonu), CatalogList bileseni",
+        "Sayfalama: Listenin sonuna yaklastiginda otomatik olarak sonraki sayfayi yukle (infinite scroll). onEndReached ile tetikleme",
+        "Kitap karti animasyonlari: FadeIn animasyonu ile kartlar yuklendikce gorunsun"
+      ],
+      "e2e_tests": [
+        "Kutuphane ekrani acildiginda katalog sekemsi aktif olmali",
+        "Public kitaplar Supabase'den cekilip listeye gosterilmeli",
+        "Her kitap kartinda baslik, yazar ve zorluk badge'i gorunmeli",
+        "Grid modunda kitaplar 2 sutun olarak gosterilmeli",
+        "List modunda kitaplar tek sutun olarak gosterilmeli",
+        "Asagi cekildiginde (pull-to-refresh) liste yenilenmeli",
+        "Kitap kartina tiklandiginda kitap detay sayfasina gidilmeli",
+        "Kitap yoksa 'Kitap bulunamadi' mesaji gosterilmeli",
+        "Yukleme sirasinda skeleton gosterilmeli",
+        "Listenin sonuna gelince sonraki sayfa otomatik yuklenmeli"
+      ],
+      "acceptance_criteria": [
+        "Katalog kitaplari Supabase'den cekilmeli ve listelenmeli",
+        "BookCard bileseni kapak, baslik, yazar, zorluk, kelime sayisi gostermeli",
+        "Grid ve list gorunum modlari arasinda gecis yapilabilmeli",
+        "Pull-to-refresh ve infinite scroll calismali",
+        "Loading skeleton ve empty state gosterilmeli",
+        "Kitap kartina tiklandiginda detay sayfasina yonlendirilmeli",
+        "Zustand store ile state yonetimi saglanmali"
+      ],
+      "depends_on": [
+        "MVP-005",
+        "MVP-019",
+        "MVP-024"
+      ]
+    },
+    {
+      "id": "MVP-026",
+      "category": "mobile-ui",
+      "priority": "high",
+      "phase": 2,
+      "title": "Build Library Screen - User Uploads Tab",
+      "description": "Kutuphane ekraninin 'Yuklemelerim' sekmesini olustur. Kullanicinin yukledigi dosyalari listele, yukleme durumunu goster, her dosya icin okuma ilerlemesini goster. Bos durum ve dosya yukleme sayfasina yonlendirme butonu.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/components/library/UserUploadsList.tsx",
+        "apps/mobile/components/library/UploadCard.tsx"
+      ],
+      "steps": [
+        "apps/mobile/components/library/UploadCard.tsx olustur: Yuklenen dosya karti. Dosya ikonu (dosya turune gore: TXT, EPUB, PDF), baslik, yazar (varsa), yukleme tarihi, kelime sayisi, okuma ilerlemesi bar, durum badge (isleniyor, hazir, hata)",
+        "UploadCard'a swipe-to-delete destegi ekle: Sola kaydirarak silme secenegi, onay dialogu",
+        "UploadCard'a onPress: Kitap detay sayfasina veya dogrudan reader'a yonlendirme",
+        "apps/mobile/components/library/UserUploadsList.tsx olustur: FlatList ile kullanicinin yukledigi kitaplari listele",
+        "Supabase sorgusu: supabase.from('books').select('*, user_books(*)').eq('uploaded_by', userId).order('created_at', { ascending: false })",
+        "Bos durum: 'Henuz dosya yuklemediniz' mesaji, 'Dosya Yukle' butonu (upload sayfasina yonlendir)",
+        "Loading skeleton ve pull-to-refresh destegi",
+        "library.tsx dosyasini guncelle: Tab secici ile Katalog ve Yuklemelerim arasinda gecis"
+      ],
+      "e2e_tests": [
+        "Yuklemelerim sekmesine gecildiginde kullanicinin kitaplari listelenmeli",
+        "Her yukleme kartinda baslik, yukleme tarihi ve durum gosterilmeli",
+        "Okuma ilerlemesi olan kitaplarda progress bar gosterilmeli",
+        "Hicbir yukleme yoksa bos durum mesaji ve 'Dosya Yukle' butonu gosterilmeli",
+        "'Dosya Yukle' butonu upload sayfasina yonlendirmeli",
+        "Sola kaydirarak silme secenegi gorunmeli ve onay ile silinmeli",
+        "Kart tiklandiginda kitap detayina yonlendirilmeli"
+      ],
+      "acceptance_criteria": [
+        "Kullanicinin yukledigi kitaplar listelenmeli",
+        "Her kitap icin yukleme durumu, tarih ve ilerleme gosterilmeli",
+        "Bos durum mesaji ve yukleme yonlendirmesi calismali",
+        "Swipe-to-delete ile kitap silinebilmeli (onay ile)",
+        "Pull-to-refresh destegi olmali",
+        "Tab secicisi ile Katalog ve Yuklemelerim arasinda gecis yapilabilmeli"
+      ],
+      "depends_on": [
+        "MVP-025"
+      ]
+    },
+    {
+      "id": "MVP-027",
+      "category": "mobile-ui",
+      "priority": "high",
+      "phase": 2,
+      "title": "Build Book Detail Screen & Chapter Selection",
+      "description": "Kitap detay sayfasini olustur: kapak gorseli, aciklama, metadata (yazar, zorluk, kelime sayisi, kategori, tahmini okuma suresi), bolum listesi, okumaya basla/devam et butonu, kutuphaneye ekle butonu.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/app/book/[id].tsx",
+        "apps/mobile/components/library/BookDetail.tsx",
+        "apps/mobile/components/library/ChapterList.tsx"
+      ],
+      "steps": [
+        "apps/mobile/app/book/[id].tsx olustur: useLocalSearchParams ile id parametresini al, Supabase'den kitap detaylarini cek",
+        "Supabase sorgusu: supabase.from('books').select('*, categories(name), book_chapters(id, chapter_number, title, word_count)').eq('id', bookId).single()",
+        "Kullanici okuma durumunu cek: supabase.from('user_books').select('*').eq('user_id', userId).eq('book_id', bookId).maybeSingle()",
+        "apps/mobile/components/library/BookDetail.tsx olustur: Parallax header ile kapak gorseli, kitap basligi (buyuk font), yazar adi, zorluk badge'i, kategori etiketi",
+        "Metadata bolumu: Kelime sayisi ('12.500 kelime'), bolum sayisi ('8 bolum'), tahmini okuma suresi ('~50 dk'), zorluk seviyesi",
+        "Aciklama bolumu: Kitap aciklamasi (expandable text, 3 satirdan fazlaysa 'devamini oku')",
+        "Ana aksiyon butonu: Hic okunmamissa 'Okumaya Basla', devam ediyorsa 'Okumaya Devam Et (Bolum X)', tamamlanmissa 'Tekrar Oku'. Buton tiklandiginda reader/[id] sayfasina yonlendir",
+        "Kutuphaneye ekle butonu: user_books tablosuna INSERT, zaten ekliyse 'Kutuphanede' badge goster",
+        "apps/mobile/components/library/ChapterList.tsx olustur: Bolum listesi bileseni. Her bolum icin: bolum numarasi, baslik, kelime sayisi, tamamlanma durumu (checkmark). Tiklandiginda o bolumden okumaya basla",
+        "ScrollView ile sayfa icerigini scroll et, SafeAreaView ile guvenli alan",
+        "Yukleme durumunda skeleton goster, hata durumunda retry butonu goster"
+      ],
+      "e2e_tests": [
+        "Kitap detay sayfasi acildiginda kitap bilgileri Supabase'den cekilmeli",
+        "Kapak gorseli, baslik, yazar, zorluk ve kategori dogru gosterilmeli",
+        "Kelime sayisi, bolum sayisi ve tahmini sure dogru hesaplanmali",
+        "Kitap aciklamasi gosterilmeli ve uzun metinler kisaltilmali",
+        "'Okumaya Basla' butonuna tiklandiginda reader sayfasina yonlendirilmeli",
+        "Devam eden kitap icin 'Okumaya Devam Et' gosterilmeli",
+        "Bolum listesindeki bir bolume tiklandiginda o bolumden okumaya baslanmali",
+        "'Kutuphaneye Ekle' butonuna tiklandiginda user_books'a kayit olusmali",
+        "Zaten kutuphanede olan kitap icin 'Kutuphanede' badge gosterilmeli"
+      ],
+      "acceptance_criteria": [
+        "Kitap detay sayfasi tum metadata'yi dogru gostermeli",
+        "Kapak gorseli, baslik, yazar, zorluk, kategori, kelime sayisi, bolum sayisi gorunmeli",
+        "Aciklama expandable text ile gosterilmeli",
+        "Okuma durumuna gore dinamik aksiyon butonu gosterilmeli",
+        "Bolum listesi tiklanabilir olmali ve ilgili bolumden okumaya yonlendirmeli",
+        "Kutuphaneye ekleme/cikarma calismali",
+        "Loading ve error state'leri dogru yonetilmeli"
+      ],
+      "depends_on": [
+        "MVP-025",
+        "MVP-016"
+      ]
+    },
+    {
+      "id": "MVP-028",
+      "category": "mobile-ui",
+      "priority": "medium",
+      "phase": 2,
+      "title": "Implement Category Filter & Search",
+      "description": "Kutuphane ekranina kategori filtreleme ve metin arama ozelligi ekle. Kategori chip/tab'lari (Egitim, Kisisel Gelisim, Edebiyat, vb.), baslik/yazar uzerinde metin arama ve zorluk seviyesi filtresi. Filtrelerin kombinasyonu desteklenmeli.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/components/library/CategoryFilter.tsx",
+        "apps/mobile/components/library/SearchBar.tsx"
+      ],
+      "steps": [
+        "apps/mobile/components/library/SearchBar.tsx olustur: Arama cubugu bileseni. TextInput ile arama, arama ikonu (sol), temizleme butonu (sag, metin varsa), debounce ile arama (300ms gecikme)",
+        "Arama sorgusu: supabase.from('books').select('*').or('title.ilike.%query%, author.ilike.%query%') ile baslik ve yazar uzerinde arama",
+        "apps/mobile/components/library/CategoryFilter.tsx olustur: Yatay ScrollView icinde kategori chip'leri. 'Tumu' secenegi + her kategori icin chip (kategori adi, opsiyonel ikon)",
+        "Kategori secildiginde: Aktif chip vurgulu stil, supabase sorgusu .eq('category_id', selectedCategoryId) filtresi ekle",
+        "Birden fazla kategori secimi destegi (opsiyonel): Chip'ler toggle olabilir",
+        "Zorluk filtresi ekle: 'Tumu', 'Baslangic', 'Orta', 'Ileri' secenekleri. SegmentedControl veya chip grubu olarak goster",
+        "Filtrelerin kombinasyonu: Kategori + zorluk + arama filtrelerini birlestirerek sorgu olustur",
+        "library.tsx dosyasini guncelle: SearchBar'i ust kisma, CategoryFilter'i altina, zorluk filtresini chip grubuna ekle",
+        "Filtre sonucu bos ise: 'Aramanizla eslesen kitap bulunamadi' mesaji ve 'Filtreleri Temizle' butonu",
+        "Aktif filtre sayisini gosteren badge (orn: '2 filtre aktif')"
+      ],
+      "e2e_tests": [
+        "Arama cubuguna metin girildiginde kitaplar filtrelenmeli (debounce ile)",
+        "'Edebiyat' kategorisi secildiginde yalnizca edebiyat kitaplari gosterilmeli",
+        "'Baslangic' zorlugu secildiginde yalnizca beginner kitaplar gosterilmeli",
+        "Kategori + arama kombinasyonu dogru sonuc donmeli",
+        "Tum filtreleri kaldirinca tam liste gosterilmeli",
+        "Sonuc yoksa bos durum mesaji gosterilmeli",
+        "Arama metnini temizleme butonu ile silmek mumkun olmali",
+        "'Tumu' kategorisi secildiginde tum kitaplar gosterilmeli"
+      ],
+      "acceptance_criteria": [
+        "Metin arama baslik ve yazar uzerinde calismali",
+        "Kategori filtreleme dogru calismali",
+        "Zorluk seviyesi filtreleme dogru calismali",
+        "Filtrelerin kombinasyonu desteklenmeli",
+        "Debounce ile arama performansli olmali",
+        "Bos sonuc durumunda uygun mesaj gosterilmeli",
+        "Aktif filtreler gorsel olarak belirtilmeli",
+        "Filtreleri temizleme secenegi olmali"
+      ],
+      "depends_on": [
+        "MVP-025"
+      ]
+    },
+    {
+      "id": "MVP-029",
+      "category": "file-parsing",
+      "priority": "critical",
+      "phase": 3,
+      "title": "Implement PDF Parser (On-Device)",
+      "description": "Cihaz uzerinde PDF metin cikarma islemini implemente et. react-native-pdf-lib veya pdf.js (WASM) kullanarak PDF dosyalarindan text layer'i parse et. Cok sayfalik dokumanlari destekle. Dosya hicbir zaman sunucuya gonderilmemeli, tamamen yerel islem olmali.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/parser/pdf-parser.ts",
+        "apps/mobile/package.json"
+      ],
+      "steps": [
+        "apps/mobile/package.json dosyasina react-native-pdf-lib veya pdf.js WASM bagimliligini ekle",
+        "apps/mobile/lib/parser/pdf-parser.ts olustur: parsePDF(fileUri: string): Promise<ParsedDocument> async fonksiyonunu tanimla",
+        "ParsedDocument arayuzu tanimla: title, pages[], totalWordCount, metadata",
+        "Her sayfa icin metin cikarma: sayfa numarasi, ham metin, kelime sayisi",
+        "Cok sayfalik PDF'lerde sayfa sayfa isleme ile bellek yonetimi",
+        "PDF metadata okuma: baslik, yazar, olusturma tarihi",
+        "Text layer olmayan PDF'leri tespit et ve kullaniciya bildir",
+        "Dosya boyutu kontrolu: 50MB ustu dosyalar icin uyari",
+        "Progress callback destegi: her sayfa islendiginde ilerleme bildir",
+        "Hata yonetimi: bozuk PDF, sifre korumali PDF, metin katmani olmayan PDF icin aciklayici Turkce hata mesajlari"
+      ],
+      "e2e_tests": [
+        "Metin katmanli PDF dosyasi basariyla parse edilmeli",
+        "Cok sayfalik PDF'de tum sayfalardan metin cikarilmali",
+        "Metin katmani olmayan PDF icin uygun hata mesaji donmeli",
+        "Sifre korumali PDF icin hata mesaji donmeli",
+        "Progress callback her sayfa icin cagirilmali",
+        "50MB ustu dosya icin uyari gosterilmeli",
+        "Parse edilen dokumandan toplam kelime sayisi dogru hesaplanmali"
+      ],
+      "acceptance_criteria": [
+        "PDF dosyalarindan metin basariyla cikarilmali",
+        "Islem tamamen cihaz uzerinde gerceklesmeli, sunucuya veri gonderilmemeli",
+        "Cok sayfalik dokumanlar desteklenmeli",
+        "Text layer olmayan PDF'ler icin aciklayici hata mesaji gosterilmeli",
+        "Bellek yonetimi buyuk dosyalar icin optimize edilmis olmali",
+        "Progress callback ile ilerleme takibi mumkun olmali"
+      ],
+      "depends_on": [
+        "MVP-001"
+      ]
+    },
+    {
+      "id": "MVP-030",
+      "category": "file-parsing",
+      "priority": "high",
+      "phase": 3,
+      "title": "Implement TXT Parser",
+      "description": "Duz metin dosyalarini okuma ve parse etme islemini implemente et. UTF-8 ve Windows-1254 (Turkce) karakter kodlamalarini otomatik tespit et. Paragraf ayirma, bos satirlari temizleme ve kelime sayimi fonksiyonlarini ekle.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/parser/txt-parser.ts"
+      ],
+      "steps": [
+        "apps/mobile/lib/parser/txt-parser.ts olustur: parseTXT(fileUri: string): Promise<ParsedDocument> fonksiyonunu tanimla",
+        "Dosya okuma: expo-file-system ile dosya icerigini oku",
+        "Karakter kodlamasi tespiti: UTF-8 BOM kontrolu, Windows-1254 fallback, iconv-lite ile donusum",
+        "Paragraf ayirma: Bos satir (\\ n\\ n) ile paragraflari ayir",
+        "Bos satirlari ve gereksiz bosliklari temizle",
+        "Kelime sayimi: Turkce kurallara gore kelime sayisi hesapla",
+        "ParsedDocument formatina donustur: icerik, kelime sayisi, paragraf sayisi"
+      ],
+      "e2e_tests": [
+        "UTF-8 kodlamali TXT dosyasi basariyla parse edilmeli",
+        "Windows-1254 kodlamali Turkce dosya dogru okunmali",
+        "Paragraflar dogru ayrilmali",
+        "Kelime sayisi dogru hesaplanmali",
+        "Bos dosya icin uygun hata mesaji donmeli"
+      ],
+      "acceptance_criteria": [
+        "TXT dosyalari basariyla okunup parse edilmeli",
+        "UTF-8 ve Windows-1254 kodlamalar desteklenmeli",
+        "Paragraflar dogru sekilde ayrilmali",
+        "Kelime sayisi dogru hesaplanmali"
+      ],
+      "depends_on": [
+        "MVP-001"
+      ]
+    },
+    {
+      "id": "MVP-031",
+      "category": "file-parsing",
+      "priority": "high",
+      "phase": 3,
+      "title": "Implement EPUB Parser",
+      "description": "DRM'siz EPUB dosyalarini parse etme islemini implemente et. EPUB arsivinden bolum cikarma, HTML-to-text donusumu, metadata okuma ve bolum listesi olusturma fonksiyonlarini ekle.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/parser/epub-parser.ts",
+        "apps/mobile/package.json"
+      ],
+      "steps": [
+        "apps/mobile/package.json dosyasina epubjs veya jszip bagimliligini ekle",
+        "apps/mobile/lib/parser/epub-parser.ts olustur: parseEPUB(fileUri: string): Promise<ParsedDocument> fonksiyonunu tanimla",
+        "EPUB arsivini ac: ZIP formatini parse et, content.opf dosyasini bul",
+        "Metadata okuma: baslik, yazar, dil, yayin tarihi bilgilerini cikar",
+        "Bolum cikarma: spine sirasina gore XHTML dosyalarini oku",
+        "HTML-to-text donusumu: HTML etiketlerini temizle, paragraf yapisini koru",
+        "Bolum listesi olustur: Her bolum icin baslik, kelime sayisi, siralama",
+        "DRM kontrolu: DRM korumali EPUB icin uyari goster",
+        "Gorsel ve stil dosyalarini atla, yalnizca metin icerigini al"
+      ],
+      "e2e_tests": [
+        "DRM'siz EPUB dosyasi basariyla parse edilmeli",
+        "Bolumler dogru sirada cikarilmali",
+        "HTML etiketleri temizlenmis olmali",
+        "Metadata (baslik, yazar) dogru okunmali",
+        "DRM korumali EPUB icin hata mesaji donmeli",
+        "Her bolumun kelime sayisi dogru hesaplanmali"
+      ],
+      "acceptance_criteria": [
+        "DRM'siz EPUB dosyalari basariyla parse edilmeli",
+        "Bolumler spine sirasina gore cikarilmali",
+        "HTML-to-text donusumu metin icerigini korumali",
+        "Metadata dogru okunmali",
+        "DRM korumali dosyalar icin aciklayici mesaj gosterilmeli"
+      ],
+      "depends_on": [
+        "MVP-001"
+      ]
+    },
+    {
+      "id": "MVP-032",
+      "category": "file-parsing",
+      "priority": "high",
+      "phase": 3,
+      "title": "Build Layout Cleaner",
+      "description": "Parse edilen dokumanlardan duzen temizleme islemlerini gerceklestiren modul. Satir sonu tirelerini birlestirme, cift sutun algilama, baslik/altbilgi/sayfa numarasi temizligi, gereksiz bosluk normalizasyonu ve OCR artifaktlarini temizleme.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/parser/cleaner.ts"
+      ],
+      "steps": [
+        "apps/mobile/lib/parser/cleaner.ts olustur: cleanDocument(rawText: string): string fonksiyonunu tanimla",
+        "Satir sonu tire birlestirme: 'dü-\\nşünce' -> 'düşünce' donusumu, Turkce hecelemeleri destekle",
+        "Sayfa numarasi temizligi: Regex ile sayfa numarasi kaliplarini tespit et ve sil (orn: '- 42 -', 'Sayfa 42')",
+        "Baslik/altbilgi tespiti: Tekrarlanan satirlari tespit et (her sayfada ayni metin) ve temizle",
+        "Cift sutun algilama: Satir uzunlugu analizine gore cift sutun yapiyi tek sutuna donustur",
+        "Bosluk normalizasyonu: Ardisik bosliklari tek bosluga, ardisik bos satirlari tek bos satira donustur",
+        "Dipnot temizligi: Dipnot referanslarini ([1], (1), *) tespit et ve opsiyonel olarak kaldir",
+        "Unicode normalizasyonu: NFC formuna donustur, ozel karakterleri standartlastir",
+        "Pipeline mimarisi: Her temizleme adimini bagimsiz fonksiyon olarak tanimla, zincirleme calistir"
+      ],
+      "e2e_tests": [
+        "'dü-\\nşünce' metni 'düşünce' olarak birlesmeli",
+        "Sayfa numaralari temizlenmeli",
+        "Tekrarlanan baslik/altbilgi satirlari kaldirilmali",
+        "Ardisik bosluklar tek bosluga donusmeli",
+        "Unicode karakterler NFC formuna donusturulmeli",
+        "Temizleme sonrasi metin okunabilir ve anlamli olmali"
+      ],
+      "acceptance_criteria": [
+        "Satir sonu tireleri dogru birlesmeli",
+        "Sayfa numaralari ve baslik/altbilgiler temizlenmeli",
+        "Bosluk normalizasyonu calismali",
+        "Pipeline mimarisi ile her adim bagimsiz calismali",
+        "Turkce karakterler korunmali"
+      ],
+      "depends_on": [
+        "MVP-029"
+      ]
+    },
+    {
+      "id": "MVP-033",
+      "category": "file-parsing",
+      "priority": "critical",
+      "phase": 3,
+      "title": "Enhanced Turkish Tokenization Rules",
+      "description": "Turkce dil kurallarina ozel gelismis tokenizasyon kurallarini implemente et. Kisaltma sozlugu (Dr., Prof., vb., bkz., vs.), kesme isareti yonetimi (Turkiye'de, Ali'nin), sayi formatlari (1.500, 3,14) ve uzun kelime tespiti (>12 karakter).",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/utils/turkish-tokenizer.ts",
+        "apps/mobile/lib/rsvp/tokenizer.ts"
+      ],
+      "steps": [
+        "apps/mobile/lib/utils/turkish-tokenizer.ts dosyasini guncelle",
+        "TURKISH_ABBREVIATIONS sozlugu olustur: ['Dr.', 'Prof.', 'Doç.', 'Yrd.', 'vb.', 'bkz.', 'vs.', 'ör.', 'Av.', 'Arş.', 'Gör.'] - bu kisaltmalardaki nokta cumle sonu sayilmamali",
+        "Kesme isareti kurallari: Turkiye'de, Ali'nin, 2023'te gibi yapilari tek token olarak isle",
+        "Sayi format kurallari: 1.500 (binlik ayirici), 3,14 (ondalik), %45, $100 gibi yapilari tek token olarak isle",
+        "Uzun kelime tespiti: 12 karakterden uzun kelimeleri isaretle (isLongWord: true)",
+        "Ozel karakter yonetimi: parentez, tirnak isareti, em-dash icindeki kelimeleri dogru ayir",
+        "tokenizer.ts dosyasini guncelle: turkish-tokenizer kurallarini entegre et",
+        "Unit testler: Her kural icin test case'ler yaz"
+      ],
+      "e2e_tests": [
+        "'Dr. Mehmet' tokenize edildiginde 'Dr.' tek token olmali",
+        "'Turkiye\\'de' tek token olmali",
+        "'1.500' tek token olmali (sayi, cumle sonu degil)",
+        "'3,14' tek token olmali",
+        "'goruntuleyebileceklerimizden' isLongWord: true olmali",
+        "Kisaltmadan sonraki kelime yeni cumle baslangici sayilmamali",
+        "'Ali\\'nin kitabi guzel.' 4 token olmali"
+      ],
+      "acceptance_criteria": [
+        "Turkce kisaltmalar dogru tanimlanmis ve islenmis olmali",
+        "Kesme isareti iceren kelimeler tek token olmali",
+        "Sayi formatlari (binlik ayirici, ondalik) dogru islenmeli",
+        "Uzun kelimeler isLongWord flag'i ile isaratlenmeli",
+        "Mevcut tokenizer'a entegre edilmis olmali"
+      ],
+      "depends_on": [
+        "MVP-011"
+      ]
+    },
+    {
+      "id": "MVP-034",
+      "category": "mobile-ui",
+      "priority": "high",
+      "phase": 3,
+      "title": "Build File Upload Screen",
+      "description": "Dosya yukleme ekranini olustur. Dokuman secici (PDF/TXT/EPUB), dosya boyutu dogrulama, parse ilerleme gostergesi, hata yonetimi ve kullanici geri bildirimi, basarili parse sonrasi yerel kutuphaneye kaydetme.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/app/upload.tsx",
+        "apps/mobile/components/upload/FilePickerButton.tsx",
+        "apps/mobile/components/upload/ParseProgress.tsx",
+        "apps/mobile/components/upload/ParseError.tsx"
+      ],
+      "steps": [
+        "apps/mobile/app/upload.tsx olustur: Ana yukleme ekrani layout'u",
+        "expo-document-picker ile dosya secimi: allowedTypes ['application/pdf', 'text/plain', 'application/epub+zip']",
+        "FilePickerButton bileseni: Buyuk alan tiklanabilir (drag-drop benzeri), dosya turu ikonu, 'PDF, TXT veya EPUB sec' metni",
+        "Dosya boyutu kontrolu: 50MB siniri, sinir asilirsa uyari",
+        "Format tespiti: Dosya uzantisina gore uygun parser'i sec (pdf-parser, txt-parser, epub-parser)",
+        "ParseProgress bileseni: Ilerleme cubugu, yuzde, 'Dosya isleniyor...' mesaji, iptal butonu",
+        "Parse tamamlandiginda: Dokuman onizlemesi (ilk 200 kelime), kelime sayisi, bolum sayisi, 'Kutuphaneye Ekle' butonu",
+        "ParseError bileseni: Hata mesaji (Turkce), 'Tekrar Dene' butonu, 'Farkli Dosya Sec' butonu",
+        "Basarili parse sonrasi: books tablosuna source_type='user_upload' ile kayit, user_books'a ekle, reader'a yonlendir"
+      ],
+      "e2e_tests": [
+        "Dosya secici acildiginda yalnizca desteklenen formatlar gosterilmeli",
+        "PDF dosyasi secildiginde parse islemi baslamali",
+        "Parse sirasinda ilerleme cubugu gosterilmeli",
+        "Basarili parse sonrasi dokuman onizlemesi gosterilmeli",
+        "'Kutuphaneye Ekle' tiklandiginda kitap kaydedilmeli",
+        "Hatali dosya icin aciklayici Turkce hata mesaji gosterilmeli",
+        "50MB ustu dosya icin uyari gosterilmeli"
+      ],
+      "acceptance_criteria": [
+        "PDF, TXT ve EPUB dosyalari secilebilmeli",
+        "Dosya boyutu siniri uygulanmali",
+        "Parse ilerleme durumu gosterilmeli",
+        "Basarili parse sonrasi onizleme gosterilmeli",
+        "Hatali durumlar Turkce mesajlarla yonetilmeli",
+        "Parse edilen dosya kutuphaneye eklenebilmeli"
+      ],
+      "depends_on": [
+        "MVP-029",
+        "MVP-030",
+        "MVP-031",
+        "MVP-019"
+      ]
+    },
+    {
+      "id": "MVP-035",
+      "category": "file-parsing",
+      "priority": "medium",
+      "phase": 3,
+      "title": "Implement Chapter Detection from Parsed Documents",
+      "description": "Parse edilen metinlerden otomatik bolum/baslik tespiti. Baslik kaliplari, numaralandirma, buyuk bosluklar ile bolum sinirlarini tespit et. Manuel bolum ayirma secenegi sun.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/parser/chapter-detector.ts"
+      ],
+      "steps": [
+        "apps/mobile/lib/parser/chapter-detector.ts olustur: detectChapters(text: string): Chapter[] fonksiyonunu tanimla",
+        "Baslik kalip tespiti: 'Bolum X', 'Chapter X', 'BOLUM X', romen rakamlari (I, II, III), numarali basliklar (1., 2., 3.)",
+        "Buyuk bosluk tespiti: 3+ bos satir ile ayrilmis bolumleri tespit et",
+        "Buyuk harf satir tespiti: Tamamı buyuk harf olan satirlari potansiyel baslik olarak isaretle",
+        "Her bolum icin: baslik, baslangic pozisyonu, bitis pozisyonu, kelime sayisi hesapla",
+        "Bolum bulunamazsa: Tum metin tek bolum olarak dondur",
+        "Manuel bolum ayirma: splitAtPosition(text, position) fonksiyonu ile belirli noktadan bolme"
+      ],
+      "e2e_tests": [
+        "'Bolum 1: Giris' kalipli metin dogru bolunmeli",
+        "Romen rakamli basliklar tespit edilmeli",
+        "Bolum bulunamazsa tek bolum donmeli",
+        "Her bolumun kelime sayisi dogru hesaplanmali"
+      ],
+      "acceptance_criteria": [
+        "Yaygin baslik kaliplari otomatik tespit edilmeli",
+        "Bolum sinirlari ve kelime sayilari dogru hesaplanmali",
+        "Bolum bulunamazsa graceful fallback calismali"
+      ],
+      "depends_on": [
+        "MVP-029",
+        "MVP-032"
+      ]
+    },
+    {
+      "id": "MVP-036",
+      "category": "statistics",
+      "priority": "critical",
+      "phase": 4,
+      "title": "Implement Reading Session Recording",
+      "description": "Okuma oturumlarini kaydetme sistemini implemente et. Baslangic/bitis pozisyonu, ortalama/maksimum WPM, sure, okunan kelime sayisi, geri sarma sayisi ve duraklatma sayisini kaydet. Supabase reading_sessions tablosuna kaydet, user_books ilerlemesini guncelle.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/hooks/useReadingSession.ts",
+        "apps/mobile/stores/reader-store.ts",
+        "apps/mobile/lib/session-recorder.ts"
+      ],
+      "steps": [
+        "apps/mobile/lib/session-recorder.ts olustur: SessionRecorder class'i tanimla",
+        "startSession(userId, userBookId, startPosition): Yeni oturum baslat, started_at kaydet",
+        "updateProgress(currentPosition, currentWPM): Anlik ilerleme ve WPM guncelle",
+        "recordRegression(): Geri sarma sayacini artir",
+        "recordPause(): Duraklatma sayacini artir",
+        "endSession(): Oturumu sonlandir, istatistikleri hesapla, Supabase'e kaydet",
+        "Istatistik hesaplama: wpm_avg (tum WPM olcumlerinin ortalamasi), wpm_max, duration_seconds, words_read",
+        "apps/mobile/hooks/useReadingSession.ts olustur: SessionRecorder'i sarmalayan hook",
+        "reader-store.ts guncelle: Aktif oturumu store'da tut",
+        "Oturum sonunda user_books.current_position ve last_read_at guncelle",
+        "Oturum sonunda is_completed kontrolu: son pozisyon >= total_words ise tamamlandi isaretle"
+      ],
+      "e2e_tests": [
+        "Okuma basladiginda yeni session kaydı olusturulmali",
+        "Okuma bittiginde session Supabase'e kaydedilmeli",
+        "Ortalama WPM dogru hesaplanmali",
+        "Geri sarma sayisi dogru kaydedilmeli",
+        "Duraklatma sayisi dogru kaydedilmeli",
+        "user_books.current_position guncellenmeli",
+        "Kitap tamamlandiginda is_completed true olmali"
+      ],
+      "acceptance_criteria": [
+        "Okuma oturumlari basariyla kaydedilmeli",
+        "WPM ortalama ve maksimum dogru hesaplanmali",
+        "Sure, kelime sayisi, geri sarma ve duraklatma dogru kaydedilmeli",
+        "user_books ilerleme bilgisi guncellenmeli",
+        "Kitap tamamlama durumu dogru tespit edilmeli"
+      ],
+      "depends_on": [
+        "MVP-014",
+        "MVP-005"
+      ]
+    },
+    {
+      "id": "MVP-037",
+      "category": "quiz",
+      "priority": "high",
+      "phase": 4,
+      "title": "Build Quiz System with Pre-made Questions",
+      "description": "Katalog icerikleri icin hazir sorularla quiz sistemini implemente et. Quiz motoru: sorulari yukle, coktan secmeli (3-5 soru), puanlama, sonuclari Supabase'e kaydetme.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/quiz/quiz-engine.ts",
+        "apps/mobile/hooks/useQuiz.ts",
+        "supabase/migrations/005_seed_quiz_questions.sql"
+      ],
+      "steps": [
+        "supabase/migrations/005_seed_quiz_questions.sql olustur: Katalog kitaplari icin ornek quiz sorularini books metadata JSONB alanina ekle",
+        "apps/mobile/lib/quiz/quiz-engine.ts olustur: QuizEngine class",
+        "loadQuestions(bookId): Kitaba ait sorulari Supabase'den cek",
+        "selectQuestions(allQuestions, count): Rastgele 3-5 soru sec",
+        "checkAnswer(questionId, selectedOptionId): Cevabi kontrol et, dogru/yanlis dondur",
+        "calculateScore(answers): Toplam puan hesapla (dogru/toplam * 100)",
+        "saveResult(sessionId, userId, bookId, score): quiz_results tablosuna kaydet",
+        "apps/mobile/hooks/useQuiz.ts olustur: QuizEngine'i sarmalayan hook"
+      ],
+      "e2e_tests": [
+        "Katalog kitabi icin sorular yuklenebilmeli",
+        "3-5 arasi soru secilmeli",
+        "Dogru cevap secildiginde puan artmali",
+        "Quiz sonucu Supabase'e kaydedilmeli",
+        "Puan yuzdesi dogru hesaplanmali"
+      ],
+      "acceptance_criteria": [
+        "Quiz sorulari Supabase'den yuklenebilmeli",
+        "Rastgele soru secimi calismali",
+        "Puanlama dogru hesaplanmali",
+        "Sonuclar quiz_results tablosuna kaydedilmeli"
+      ],
+      "depends_on": [
+        "MVP-003",
+        "MVP-005",
+        "MVP-024"
+      ]
+    },
+    {
+      "id": "MVP-038",
+      "category": "mobile-ui",
+      "priority": "high",
+      "phase": 4,
+      "title": "Build Quiz UI Components",
+      "description": "Quiz arayuz bilesenlerini olustur: soru karti, secenek secimi, gorsel geri bildirim, sonuc ekrani, puan/anlama analizi, tekrar deneme secenegi.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/app/quiz/[id].tsx",
+        "apps/mobile/components/quiz/QuizCard.tsx",
+        "apps/mobile/components/quiz/QuizResult.tsx",
+        "apps/mobile/components/quiz/QuizProgress.tsx"
+      ],
+      "steps": [
+        "apps/mobile/components/quiz/QuizCard.tsx olustur: Soru metni, 4 secenek butonu, secim animasyonu, dogru/yanlis geri bildirimi",
+        "Secenek secildiginde: Dogru ise yesil vurgu + checkmark, yanlis ise kirmizi + dogru cevabi goster",
+        "apps/mobile/components/quiz/QuizProgress.tsx olustur: Soru ilerleme gostergesi (1/5, 2/5...)",
+        "apps/mobile/components/quiz/QuizResult.tsx olustur: Toplam puan, dogru/yanlis dagilimi, WPM ile korelasyon",
+        "apps/mobile/app/quiz/[id].tsx olustur: Quiz akisini yoneten ana ekran, soru gecisleri, sonuc gosterimi",
+        "'Tekrar Dene' ve 'Kutuphaneye Don' butonlari"
+      ],
+      "e2e_tests": [
+        "Quiz ekrani acildiginda ilk soru gosterilmeli",
+        "Secenek secildiginde gorsel geri bildirim olmali",
+        "Tum sorular cevaplandiginda sonuc ekrani gosterilmeli",
+        "Sonuc ekraninda dogru puan gosterilmeli",
+        "'Tekrar Dene' tiklandiginda quiz yeniden baslamali"
+      ],
+      "acceptance_criteria": [
+        "Soru karti gorsel olarak temiz ve okunabilir olmali",
+        "Dogru/yanlis geri bildirimi animasyonlu olmali",
+        "Ilerleme gostergesi calismali",
+        "Sonuc ekrani puan ve analiz gostermeli"
+      ],
+      "depends_on": [
+        "MVP-037",
+        "MVP-019"
+      ]
+    },
+    {
+      "id": "MVP-039",
+      "category": "statistics",
+      "priority": "high",
+      "phase": 4,
+      "title": "Build Statistics Screen - Weekly Reading Chart",
+      "description": "Haftalik okuma istatistikleri grafiklerini olustur. Son 7 gun icin gunluk okunan kelime sayisini bar chart ile goster, haftalik ozet ve onceki haftayla karsilastirma.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/app/(tabs)/stats.tsx",
+        "apps/mobile/components/stats/ReadingChart.tsx",
+        "apps/mobile/stores/stats-store.ts"
+      ],
+      "steps": [
+        "apps/mobile/stores/stats-store.ts olustur: Zustand store, haftalik/aylik istatistikleri tut",
+        "Supabase sorgusu: reading_sessions tablosundan son 7 gun icin gunluk toplam words_read, duration",
+        "apps/mobile/components/stats/ReadingChart.tsx olustur: react-native-chart-kit veya victory-native ile bar chart",
+        "X ekseni: Son 7 gun (Pzt, Sal, Car...), Y ekseni: Okunan kelime sayisi",
+        "Bar'larin ustunde kelime sayisi label'i",
+        "Haftalik ozet karti: Toplam kelime, toplam sure, ortalama WPM",
+        "Onceki haftayla karsilastirma: +/-% degisim gostergesi",
+        "apps/mobile/app/(tabs)/stats.tsx guncelle: ReadingChart'i entegre et"
+      ],
+      "e2e_tests": [
+        "Istatistik ekraninda haftalik grafik gosterilmeli",
+        "Her gun icin dogru kelime sayisi gosterilmeli",
+        "Okuma yapilmayan gun 0 gosterilmeli",
+        "Haftalik ozet kartinda toplam degerler dogru olmali"
+      ],
+      "acceptance_criteria": [
+        "Son 7 gunluk bar chart gosterilmeli",
+        "Gunluk kelime sayilari dogru hesaplanmali",
+        "Haftalik ozet dogru olmali",
+        "Grafik gorsel olarak temiz ve okunabilir olmali"
+      ],
+      "depends_on": [
+        "MVP-036",
+        "MVP-019"
+      ]
+    },
+    {
+      "id": "MVP-040",
+      "category": "statistics",
+      "priority": "high",
+      "phase": 4,
+      "title": "Build Statistics Screen - WPM Trend",
+      "description": "WPM ilerleme trend grafiklerini olustur. Zaman icinde WPM degisimini cizgi grafik ile goster, kisisel en iyi deger, kalibrasyon baseline ile karsilastirma.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/components/stats/WPMTrend.tsx"
+      ],
+      "steps": [
+        "apps/mobile/components/stats/WPMTrend.tsx olustur: Line chart bileseni",
+        "Supabase sorgusu: reading_sessions.wpm_avg degerlerini zaman sirasina gore cek",
+        "X ekseni: Tarih, Y ekseni: Ortalama WPM",
+        "Kisisel en iyi WPM vurgusu: En yuksek noktayi farkli renk/ikon ile goster",
+        "Kalibrasyon baseline cizgisi: Baslangic WPM'ini kesikli cizgi ile goster",
+        "Trend gostergesi: Son 7 gun vs onceki 7 gun degisimi"
+      ],
+      "e2e_tests": [
+        "WPM trend grafigi gosterilmeli",
+        "En iyi WPM vurgulanmali",
+        "Kalibrasyon baseline cizgisi gorunmeli",
+        "Yeterli veri yoksa bos durum mesaji gosterilmeli"
+      ],
+      "acceptance_criteria": [
+        "WPM ilerleme trendi cizgi grafik ile gosterilmeli",
+        "Kisisel en iyi deger vurgulanmali",
+        "Kalibrasyon baseline gorunmeli"
+      ],
+      "depends_on": [
+        "MVP-036"
+      ]
+    },
+    {
+      "id": "MVP-041",
+      "category": "statistics",
+      "priority": "medium",
+      "phase": 4,
+      "title": "Build Statistics Screen - Comprehension Trend",
+      "description": "Anlama puani trend grafiklerini olustur. Quiz puanlarinin zaman icindeki degisimi, ortalama anlama yuzdesi, WPM degisimiyle korelasyon.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/components/stats/ComprehensionTrend.tsx"
+      ],
+      "steps": [
+        "apps/mobile/components/stats/ComprehensionTrend.tsx olustur: Line chart bileseni",
+        "Supabase sorgusu: quiz_results.score_percent degerlerini zaman sirasina gore cek",
+        "X ekseni: Tarih, Y ekseni: Anlama puani %",
+        "Ortalama anlama puani gostergesi",
+        "WPM degisimiyle yan yana gosterim (dual axis chart veya ayri kartlar)"
+      ],
+      "e2e_tests": [
+        "Anlama puani trend grafigi gosterilmeli",
+        "Quiz yapilmamissa bos durum mesaji gosterilmeli",
+        "Ortalama puan dogru hesaplanmali"
+      ],
+      "acceptance_criteria": [
+        "Anlama puani trendi cizgi grafik ile gosterilmeli",
+        "Ortalama puan dogru hesaplanmali"
+      ],
+      "depends_on": [
+        "MVP-037",
+        "MVP-039"
+      ]
+    },
+    {
+      "id": "MVP-042",
+      "category": "statistics",
+      "priority": "high",
+      "phase": 4,
+      "title": "Implement Streak Tracking",
+      "description": "Gunluk okuma serisi (streak) takip sistemini implemente et. Oturum tamamlandiginda otomatik guncelleme, seri kirılma tespiti, en uzun seri kaydi.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/streak-tracker.ts",
+        "apps/mobile/hooks/useStreak.ts",
+        "apps/mobile/components/stats/StreakDisplay.tsx"
+      ],
+      "steps": [
+        "apps/mobile/lib/streak-tracker.ts olustur: StreakTracker class",
+        "updateStreak(userId): Bugun okuma yapildi mi kontrol et, streak guncelle",
+        "Mantik: Son okuma bugun ise -> degisiklik yok. Dun ise -> current_streak + 1. Daha once ise -> current_streak = 1 (seri kirildi)",
+        "longest_streak kontrolu: current > longest ise guncelle",
+        "apps/mobile/hooks/useStreak.ts olustur: Streak verilerini Supabase'den cek ve guncelle",
+        "apps/mobile/components/stats/StreakDisplay.tsx olustur: Ates ikonu + sayi, 'X gun ust uste' metni, en uzun seri bilgisi",
+        "Okuma oturumu bitisinde otomatik streak guncelleme"
+      ],
+      "e2e_tests": [
+        "Ilk okumada streak 1 olmali",
+        "Art arda 2 gun okumada streak 2 olmali",
+        "1 gun atlama sonrasi streak 1'e donmeli",
+        "En uzun seri dogru kaydedilmeli",
+        "StreakDisplay dogru sayi ve ikonu gostermeli"
+      ],
+      "acceptance_criteria": [
+        "Gunluk streak otomatik guncellenmeli",
+        "Seri kirilmasi dogru tespit edilmeli",
+        "En uzun seri kaydedilmeli",
+        "Streak gorsel bileseni dogru gostermeli"
+      ],
+      "depends_on": [
+        "MVP-036",
+        "MVP-003"
+      ]
+    },
+    {
+      "id": "MVP-043",
+      "category": "mobile-ui",
+      "priority": "critical",
+      "phase": 4,
+      "title": "Build Home Screen",
+      "description": "Ana sayfa ekranini olustur: gunluk ilerleme cubugu (hedef vs gerceklesen), streak gosterimi, 'Okumaya Devam Et' karti, gunluk onerilen icerik, hizli erisim butonlari (PDF yukle, katalogu goz at).",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/app/(tabs)/index.tsx",
+        "apps/mobile/components/home/DailyProgress.tsx",
+        "apps/mobile/components/home/ContinueReading.tsx",
+        "apps/mobile/components/home/DailyRecommendation.tsx",
+        "apps/mobile/components/home/QuickActions.tsx"
+      ],
+      "steps": [
+        "apps/mobile/components/home/DailyProgress.tsx olustur: Dairesel ilerleme cubugu, 'Bugun X/Y kelime okudunuz' veya 'X/Y dakika'",
+        "Hedefe ulasildiginda kutlama animasyonu",
+        "apps/mobile/components/home/ContinueReading.tsx olustur: Son okunan kitabin kapagi, basligi, ilerleme %, 'Devam Et' butonu. Kitap yoksa 'Ilk kitabinizi secin' mesaji",
+        "apps/mobile/components/home/DailyRecommendation.tsx olustur: Rastgele katalog kitabi onerisi",
+        "apps/mobile/components/home/QuickActions.tsx olustur: 'PDF Yukle' ve 'Katalogu Kesfet' butonlari",
+        "apps/mobile/app/(tabs)/index.tsx guncelle: Tum bilesenleri ScrollView icinde duz",
+        "Streak bilgisini ust kisimda goster",
+        "Selamlama mesaji: 'Gunaydin/Iyi gunler/Iyi aksamlar, [isim]'"
+      ],
+      "e2e_tests": [
+        "Ana sayfa acildiginda gunluk ilerleme gosterilmeli",
+        "Son okunan kitap 'Devam Et' kartinda gorunmeli",
+        "Streak sayisi gorunmeli",
+        "Hizli erisim butonlari calismali",
+        "Kitap yoksa uygun bos durum mesaji gosterilmeli"
+      ],
+      "acceptance_criteria": [
+        "Gunluk ilerleme cubugu dogru hesaplanmali",
+        "Son okunan kitap karti gosterilmeli",
+        "Streak gosterimi calismali",
+        "Hizli erisim butonlari dogru sayfalara yonlendirmeli",
+        "Selamlama mesaji saat dilimine gore degismeli"
+      ],
+      "depends_on": [
+        "MVP-036",
+        "MVP-042",
+        "MVP-025",
+        "MVP-019"
+      ]
+    },
+    {
+      "id": "MVP-044",
+      "category": "settings",
+      "priority": "high",
+      "phase": 4,
+      "title": "Build Settings - Theme Selection",
+      "description": "Acik / Koyu / AMOLED Siyah tema destegi. Sistem tema tespiti, kalici tercih, gercek zamanli onizleme.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/app/(tabs)/profile.tsx",
+        "apps/mobile/components/settings/ThemeSelector.tsx",
+        "apps/mobile/stores/settings-store.ts",
+        "apps/mobile/constants/theme.ts"
+      ],
+      "steps": [
+        "apps/mobile/constants/theme.ts olustur: lightTheme, darkTheme, amoledTheme renk skalalarini tanimla",
+        "apps/mobile/stores/settings-store.ts olustur: Zustand store + MMKV persist, theme secimi, font ayarlari",
+        "apps/mobile/components/settings/ThemeSelector.tsx olustur: 3 tema secenegi (Acik, Koyu, AMOLED), onizleme kartlari",
+        "Tema degisikliginde uygulamanin tamami guncellenmeli",
+        "Sistem tema tespiti: useColorScheme hook'u ile otomatik tema",
+        "apps/mobile/app/(tabs)/profile.tsx guncelle: Ayarlar bolumune ThemeSelector'u ekle"
+      ],
+      "e2e_tests": [
+        "Acik tema secildiginde tum ekranlar acik renklerde gosterilmeli",
+        "Koyu tema secildiginde arka plan koyu olmali",
+        "AMOLED tema secildiginde arka plan saf siyah (#000) olmali",
+        "Tema tercihi uygulama yeniden baslatildiginda korunmali"
+      ],
+      "acceptance_criteria": [
+        "3 tema secenegi calismali",
+        "Tema tercihi kalici olmali (MMKV)",
+        "Tema degisikligi aninda uygulanmali"
+      ],
+      "depends_on": [
+        "MVP-005",
+        "MVP-019"
+      ]
+    },
+    {
+      "id": "MVP-045",
+      "category": "settings",
+      "priority": "medium",
+      "phase": 4,
+      "title": "Build Settings - Font Family & Size",
+      "description": "Yazi tipi ailesi ve boyutu secimi. Font secimi (system, serif, sans-serif, monospace), boyut slider (16-64px), canli onizleme.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/components/settings/FontSettings.tsx"
+      ],
+      "steps": [
+        "apps/mobile/components/settings/FontSettings.tsx olustur",
+        "Font ailesi secimi: System, Serif, Sans-serif, Monospace secenekleri",
+        "Font boyutu slider: 16-64px arasi, adim 2px",
+        "Canli onizleme: Ornek Turkce metin ile secilen font/boyut gosterimi",
+        "Ayarlari settings-store ve Supabase user_settings'e kaydet"
+      ],
+      "e2e_tests": [
+        "Font ailesi degistirildiginde onizleme guncellenmeli",
+        "Font boyutu slider ile degistirildiginde onizleme guncellenmeli",
+        "Ayarlar kaydedilmeli ve RSVP reader'da uygulanmali"
+      ],
+      "acceptance_criteria": [
+        "4 font ailesi secenegi calismali",
+        "Font boyutu 16-64px arasinda ayarlanabilmeli",
+        "Canli onizleme dogru calismali"
+      ],
+      "depends_on": [
+        "MVP-044"
+      ]
+    },
+    {
+      "id": "MVP-046",
+      "category": "settings",
+      "priority": "medium",
+      "phase": 4,
+      "title": "Build Settings - RSVP Parameters",
+      "description": "RSVP motor parametreleri ayar ekrani. ORP vurgu renk secici, noktalama gecikme carpanlari, uzun kelime esigi ve ek suresi, varsayilanlara sifirla.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/components/settings/RSVPSettings.tsx"
+      ],
+      "steps": [
+        "apps/mobile/components/settings/RSVPSettings.tsx olustur",
+        "ORP vurgu renk secici: 6-8 hazir renk secenegi + ozel renk picker",
+        "Noktalama gecikme carpanlari: Virgul (0.5-3.0x), Nokta (0.5-3.0x), Paragraf (0.5-4.0x) slider'lari",
+        "Uzun kelime esigi: 6-20 arasi karakter sayisi slider",
+        "Uzun kelime ek suresi: 0-200ms arasi slider",
+        "'Varsayilanlara Sifirla' butonu: Tum RSVP parametrelerini PRD varsayilanlarina dondur",
+        "Her ayar icin aciklayici Turkce bilgi metni"
+      ],
+      "e2e_tests": [
+        "ORP rengi degistirildiginde kaydedilmeli",
+        "Noktalama gecikme carpanlari slider ile ayarlanabilmeli",
+        "Varsayilanlara sifirla tum degerleri geri dondurmeli"
+      ],
+      "acceptance_criteria": [
+        "Tum RSVP parametreleri ayarlanabilmeli",
+        "Ayarlar kaydedilmeli ve RSVP reader'da uygulanmali",
+        "Varsayilanlara sifirla calismali"
+      ],
+      "depends_on": [
+        "MVP-044"
+      ]
+    },
+    {
+      "id": "MVP-047",
+      "category": "settings",
+      "priority": "medium",
+      "phase": 4,
+      "title": "Build Settings - Notification Preferences",
+      "description": "Bildirim tercihleri ayar ekrani. Bildirimleri ac/kapat toggle, gunluk hatirlatma saat secici, streak uyari toggle, Supabase user_settings ile senkronizasyon.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/components/settings/NotificationSettings.tsx"
+      ],
+      "steps": [
+        "apps/mobile/components/settings/NotificationSettings.tsx olustur",
+        "Bildirimler toggle: Tum bildirimleri ac/kapat",
+        "Gunluk hatirlatma saati: TimePicker ile saat secimi (varsayilan 20:00)",
+        "Streak uyarisi toggle: 'Serinizi kaybetmek uzeresiniz!' bildirimi",
+        "Supabase user_settings tablosuna kaydet",
+        "Expo Notifications izin isteme akisi"
+      ],
+      "e2e_tests": [
+        "Bildirim toggle acilip kapatilabilmeli",
+        "Hatirlatma saati secildiginde kaydedilmeli",
+        "Ayarlar Supabase ile senkronize edilmeli"
+      ],
+      "acceptance_criteria": [
+        "Bildirim tercihleri ayarlanabilmeli",
+        "Hatirlatma saati secilebilmeli",
+        "Tercihler Supabase'e kaydedilmeli"
+      ],
+      "depends_on": [
+        "MVP-044"
+      ]
+    },
+    {
+      "id": "MVP-048",
+      "category": "monetization",
+      "priority": "high",
+      "phase": 5,
+      "title": "Integrate RevenueCat for In-App Purchases",
+      "description": "RevenueCat SDK entegrasyonu. Urun yapilandirmasi (aylik 49.99 TL, yillik 349.99 TL, omur boyu 999.99 TL), satin alma akisi, satin alimlari geri yukleme, abonelik durumu takibi.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/purchases/revenue-cat.ts",
+        "apps/mobile/hooks/usePurchases.ts",
+        "apps/mobile/stores/subscription-store.ts",
+        "apps/mobile/package.json"
+      ],
+      "steps": [
+        "apps/mobile/package.json dosyasina react-native-purchases bagimliligini ekle",
+        "apps/mobile/lib/purchases/revenue-cat.ts olustur: RevenueCat SDK baslatma, urun listesi cekme, satin alma fonksiyonlari",
+        "Urun tanimlari: pro_monthly (49.99 TL/ay), pro_yearly (349.99 TL/yil), pro_lifetime (999.99 TL)",
+        "apps/mobile/stores/subscription-store.ts olustur: isPro, subscriptionType, expiryDate state",
+        "apps/mobile/hooks/usePurchases.ts olustur: Satin alma, geri yukleme, durum sorgulama hook'u",
+        "purchasePackage(packageId): Satin alma akisi",
+        "restorePurchases(): Onceki satin alimlari geri yukle",
+        "Abonelik durumu kontrolu: Uygulama acildiginda ve arka plandan donuste kontrol et"
+      ],
+      "e2e_tests": [
+        "RevenueCat SDK basariyla baslatilmali",
+        "Urun listesi cekilebilmeli",
+        "Satin alma akisi baslatilabilmeli",
+        "Geri yukleme calismali",
+        "Pro durumu dogru tespit edilmeli"
+      ],
+      "acceptance_criteria": [
+        "RevenueCat SDK entegre edilmis olmali",
+        "3 fiyatlandirma secenegi tanimlanmis olmali",
+        "Satin alma ve geri yukleme akislari calismali",
+        "Abonelik durumu dogru takip edilmeli"
+      ],
+      "depends_on": [
+        "MVP-005",
+        "MVP-001"
+      ]
+    },
+    {
+      "id": "MVP-049",
+      "category": "monetization",
+      "priority": "high",
+      "phase": 5,
+      "title": "Implement Freemium Limit Mechanism",
+      "description": "Ucretsiz kullanicilar icin gunluk 1000 kelime limiti. Gunluk kelime sayaci, limit asildiginda UI, Pro ozellikleri kilitleme (PDF yukleme, tum katalog, gelismis istatistik, temalar, quiz).",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/purchases/freemium-gate.ts",
+        "apps/mobile/hooks/useFreemiumLimit.ts",
+        "apps/mobile/components/monetization/LimitReachedModal.tsx"
+      ],
+      "steps": [
+        "apps/mobile/lib/purchases/freemium-gate.ts olustur: Ozellik kilitleme mantigi",
+        "Gunluk kelime sayaci: reading_sessions tablosundan bugunun toplam words_read'ini hesapla",
+        "DAILY_WORD_LIMIT = 1000 sabiti",
+        "apps/mobile/hooks/useFreemiumLimit.ts olustur: wordsReadToday, remainingWords, isLimitReached, canAccess(feature) fonksiyonlari",
+        "Pro ozellikleri listesi: pdf_upload, full_catalog, advanced_stats, themes, quiz, speed_adaptation",
+        "apps/mobile/components/monetization/LimitReachedModal.tsx olustur: 'Gunluk limitinize ulastiniz' mesaji, kalan kelime sayisi, 'Pro\\'ya Yuksel' butonu, yarin tekrar gel mesaji",
+        "Reader'da limit kontrolu: Her kelime gosteridiginde sayaci artir, limite ulasinca duraklat ve modal goster"
+      ],
+      "e2e_tests": [
+        "Ucretsiz kullanici 1000 kelime okuduktan sonra limit modali gosterilmeli",
+        "Pro kullanici icin limit uygulanmamali",
+        "PDF yukleme ucretsiz kullanida kilitli olmali",
+        "Gunluk sayac her gun sifirlanmali"
+      ],
+      "acceptance_criteria": [
+        "Gunluk 1000 kelime limiti calismali",
+        "Pro ozellikleri dogru kilitlenmeli",
+        "Limit modali dogru gosterilmeli",
+        "Pro kullanicilarda limit olmamali"
+      ],
+      "depends_on": [
+        "MVP-048",
+        "MVP-036"
+      ]
+    },
+    {
+      "id": "MVP-050",
+      "category": "mobile-ui",
+      "priority": "high",
+      "phase": 5,
+      "title": "Build Paywall Screen",
+      "description": "Paywall ekrani: Ozellik karsilastirma tablosu (Free vs Pro), fiyatlandirma kartlari, satin alma butonlari, geri yukleme linki.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/app/paywall.tsx",
+        "apps/mobile/components/monetization/PaywallScreen.tsx",
+        "apps/mobile/components/monetization/PricingCard.tsx",
+        "apps/mobile/components/monetization/FeatureComparison.tsx"
+      ],
+      "steps": [
+        "apps/mobile/components/monetization/FeatureComparison.tsx olustur: Free vs Pro ozellik karsilastirma tablosu",
+        "apps/mobile/components/monetization/PricingCard.tsx olustur: Fiyat, periyot, onerilen plan badge, satin al butonu",
+        "apps/mobile/components/monetization/PaywallScreen.tsx olustur: Tum bilesenleri birlestir",
+        "apps/mobile/app/paywall.tsx olustur: Modal sayfasi olarak paywall",
+        "Onerilen plan vurgulama: Yillik plan 'En populer' veya 'En avantajli' badge",
+        "'Satin Alimlari Geri Yukle' linki alt kisimda"
+      ],
+      "e2e_tests": [
+        "Paywall ekraninda 3 fiyat secenegi gosterilmeli",
+        "Ozellik karsilastirma tablosu dogru olmali",
+        "Satin al butonlari RevenueCat akisini baslatmali",
+        "Geri yukleme linki calismali"
+      ],
+      "acceptance_criteria": [
+        "3 fiyatlandirma secenegi gosterilmeli",
+        "Ozellik karsilastirma net ve anlasilir olmali",
+        "Satin alma akisi calismali"
+      ],
+      "depends_on": [
+        "MVP-048"
+      ]
+    },
+    {
+      "id": "MVP-051",
+      "category": "onboarding",
+      "priority": "high",
+      "phase": 5,
+      "title": "Build Onboarding Flow",
+      "description": "Ilk kullanim onboarding akisi: 3 hosgeldiniz slayt (deger onerisi), auth secimi, kalibrasyon yonlendirmesi, gunluk hedef secimi, gecisler.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/app/onboarding.tsx",
+        "apps/mobile/components/onboarding/WelcomeSlide.tsx",
+        "apps/mobile/components/onboarding/GoalSelector.tsx",
+        "apps/mobile/stores/onboarding-store.ts"
+      ],
+      "steps": [
+        "apps/mobile/stores/onboarding-store.ts olustur: hasCompletedOnboarding flag (MMKV persist)",
+        "apps/mobile/components/onboarding/WelcomeSlide.tsx olustur: Gorsel + baslik + aciklama, sayfa gostergesi",
+        "Slayt 1: 'Hizli Oku' - RSVP teknolojisi tanitimi",
+        "Slayt 2: 'Anla ve Gelis' - Anlama olcumu ve istatistikler",
+        "Slayt 3: 'PDF Yukle, Her Yerde Oku' - Dosya destegi",
+        "apps/mobile/components/onboarding/GoalSelector.tsx olustur: 3dk / 5dk / 10dk / Ozel secenekleri",
+        "apps/mobile/app/onboarding.tsx olustur: Slaytlar -> Auth -> Kalibrasyon -> Hedef -> Ana Sayfa akisi",
+        "Root layout'ta onboarding tamamlanmadiysa onboarding sayfasina yonlendir"
+      ],
+      "e2e_tests": [
+        "Ilk acilista onboarding ekrani gosterilmeli",
+        "3 slayt arasinda gecis yapilabilmeli",
+        "Auth secimi sonrasi kalibrasyon ekranina yonlendirilmeli",
+        "Hedef secimi sonrasi ana sayfaya yonlendirilmeli",
+        "Ikinci acilista onboarding tekrar gosterilmemeli"
+      ],
+      "acceptance_criteria": [
+        "3 hosgeldiniz slayti gosterilmeli",
+        "Auth -> Kalibrasyon -> Hedef akisi calismali",
+        "Onboarding durumu kalici olarak kaydedilmeli",
+        "Gecis animasyonlari akici olmali"
+      ],
+      "depends_on": [
+        "MVP-006",
+        "MVP-022",
+        "MVP-019"
+      ]
+    },
+    {
+      "id": "MVP-052",
+      "category": "notifications",
+      "priority": "medium",
+      "phase": 5,
+      "title": "Implement Push Notifications",
+      "description": "Expo Notifications ile push bildirim sistemi. Gunluk okuma hatirlatmalari, streak kirilma uyarilari, izin isteme akisi.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/lib/notifications/notification-service.ts",
+        "apps/mobile/hooks/useNotifications.ts",
+        "apps/mobile/app.json"
+      ],
+      "steps": [
+        "apps/mobile/app.json icine expo-notifications plugin'ini ekle",
+        "apps/mobile/lib/notifications/notification-service.ts olustur",
+        "Bildirim izni isteme: requestPermissionsAsync, token alma",
+        "Gunluk hatirlatma: schedulePushNotification ile kullanicinin sectigi saatte",
+        "Streak uyarisi: Bugun okuma yapilmadiysa aksam saatinde 'Serinizi kaybetmeyin!' bildirimi",
+        "apps/mobile/hooks/useNotifications.ts olustur: Izin durumu, bildirim dinleyici, token yonetimi",
+        "Bildirime tiklandiginda uygulamayi ac ve ana sayfaya yonlendir"
+      ],
+      "e2e_tests": [
+        "Bildirim izni istenebilmeli",
+        "Gunluk hatirlatma zamanlanabilmeli",
+        "Bildirime tiklandiginda uygulama acilmali"
+      ],
+      "acceptance_criteria": [
+        "Push bildirimler calismali",
+        "Gunluk hatirlatma dogru saatte gelmeli",
+        "Streak uyarisi calismali",
+        "Bildirim izin akisi duzgun olmali"
+      ],
+      "depends_on": [
+        "MVP-047",
+        "MVP-042"
+      ]
+    },
+    {
+      "id": "MVP-053",
+      "category": "deployment",
+      "priority": "high",
+      "phase": 5,
+      "title": "Prepare App Store Submission",
+      "description": "App Store ve Google Play icin yayin hazirligi. Ekran goruntuleri, aciklama metni (TR/EN), anahtar kelimeler, gizlilik politikasi URL, uygulama ikonu, splash screen.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/assets/icon.png",
+        "apps/mobile/assets/splash.png",
+        "apps/mobile/app.json"
+      ],
+      "steps": [
+        "Uygulama ikonu tasarimi: 1024x1024px, adaptive icon (Android), app icon (iOS)",
+        "Splash screen tasarimi: Logo + uygulama adi, tema uyumlu",
+        "App Store ekran goruntuleri: 6.7 inch ve 5.5 inch icin 5-8 ekran goruntu",
+        "Aciklama metni: Turkce ve Ingilizce, ozellik listesi, deger onerisi",
+        "Anahtar kelimeler: hizli okuma, RSVP, PDF okuyucu, okuma hizi, speed reading",
+        "app.json guncelle: version, description, privacy policy URL, permissions aciklamalari",
+        "Gizlilik politikasi URL'ini landing page'den al"
+      ],
+      "e2e_tests": [
+        "Uygulama ikonu tum cihaz boyutlarinda gorunmeli",
+        "Splash screen uygulama acilisinda gosterilmeli",
+        "app.json tum gerekli alanlari icermeli"
+      ],
+      "acceptance_criteria": [
+        "Uygulama ikonu hazir olmali",
+        "Splash screen hazir olmali",
+        "Store listing metinleri hazir olmali",
+        "Ekran goruntuleri hazir olmali"
+      ],
+      "depends_on": [
+        "MVP-051"
+      ]
+    },
+    {
+      "id": "MVP-054",
+      "category": "deployment",
+      "priority": "critical",
+      "phase": 5,
+      "title": "Configure EAS Build & OTA Updates",
+      "description": "EAS Build profilleri (development, preview, production), EAS Update ile OTA guncellemeler, ortam degiskenleri, imza sertifikalari yapilandirmasi.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/mobile/eas.json",
+        "apps/mobile/app.json",
+        "apps/mobile/.env.example"
+      ],
+      "steps": [
+        "apps/mobile/eas.json olustur: development, preview, production profilleri",
+        "Development profili: developmentClient: true, distribution: internal, simulator: true",
+        "Preview profili: distribution: internal, channel: preview",
+        "Production profili: distribution: store, channel: production",
+        "EAS Update yapilandirmasi: app.json icinde updates.url ve runtimeVersion",
+        "Ortam degiskenleri: Her profil icin farkli SUPABASE_URL, SUPABASE_ANON_KEY",
+        "iOS signing: provisioning profile ve certificate ayarlari",
+        "Android signing: keystore yapilandirmasi"
+      ],
+      "e2e_tests": [
+        "eas build --profile development basariyla calismali",
+        "eas build --profile production basariyla calismali",
+        "eas update --channel production ile OTA guncelleme gonderilebilmeli"
+      ],
+      "acceptance_criteria": [
+        "3 build profili tanimlanmis olmali",
+        "EAS Update yapilandirilmis olmali",
+        "Ortam degiskenleri profil bazli ayarlanmis olmali"
+      ],
+      "depends_on": [
+        "MVP-001"
+      ]
+    },
+    {
+      "id": "MVP-055",
+      "category": "landing-page",
+      "priority": "high",
+      "phase": 5,
+      "title": "Build Landing Page - Hero Section",
+      "description": "Landing page hero bolumu: uygulama mockup animasyonu, ana baslik ('Hizli Oku, Daha Fazla Anla'), alt baslik, app store indirme butonlari, arka plan gradient/animasyon.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/landing/app/page.tsx",
+        "apps/landing/app/layout.tsx",
+        "apps/landing/components/Hero.tsx",
+        "apps/landing/app/globals.css"
+      ],
+      "steps": [
+        "apps/landing/app/layout.tsx olustur: Root layout, meta tags, font yukleme, global stiller",
+        "apps/landing/app/globals.css olustur: Tailwind base, components, utilities, ozel stiller",
+        "apps/landing/components/Hero.tsx olustur: Full-width hero section",
+        "Sol: Ana baslik 'Hizli Oku, Daha Fazla Anla', alt baslik, App Store + Google Play badge'leri",
+        "Sag: Telefon mockup icinde uygulama ekran goruntusu",
+        "Arka plan: Gradient veya subtle animasyon",
+        "Responsive: Mobile'da dikey yigma, desktop'ta yan yana",
+        "apps/landing/app/page.tsx olustur: Hero + diger section'lari birlestir"
+      ],
+      "e2e_tests": [
+        "Landing page acildiginda hero section gosterilmeli",
+        "Ana baslik ve alt baslik gorunmeli",
+        "App store badge'leri tiklanabilir olmali",
+        "Mobile gorunumde responsive duzum calismali"
+      ],
+      "acceptance_criteria": [
+        "Hero section gorsel olarak etkileyici olmali",
+        "App store linkleri calismali",
+        "Responsive tasarim mobile ve desktop icin optimize olmali"
+      ],
+      "depends_on": [
+        "MVP-001"
+      ]
+    },
+    {
+      "id": "MVP-056",
+      "category": "landing-page",
+      "priority": "high",
+      "phase": 5,
+      "title": "Build Landing Page - Features Section",
+      "description": "Landing page ozellikler bolumu: RSVP motoru, PDF yukleme, hiz kalibrasyonu, anlama takibi, istatistikler, temalar icin ozellik kartlari.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/landing/components/Features.tsx",
+        "apps/landing/components/FeatureCard.tsx"
+      ],
+      "steps": [
+        "apps/landing/components/FeatureCard.tsx olustur: Ikon, baslik, aciklama, opsiyonel gorsel/animasyon",
+        "apps/landing/components/Features.tsx olustur: 6 ozellik karti grid layout",
+        "Ozellik 1: RSVP Motoru - 'Kelime kelime, odaklanarak okuyun'",
+        "Ozellik 2: PDF Yukleme - 'PDF, EPUB, TXT dosyalarinizi yukleyin'",
+        "Ozellik 3: Hiz Kalibrasyonu - 'Kisisel okuma hizinizi kesfedirn'",
+        "Ozellik 4: Anlama Olcumu - 'Okudugunu ne kadar anlidigini test et'",
+        "Ozellik 5: Istatistikler - 'Ilerlemenizi grafiklerle takip edin'",
+        "Ozellik 6: Temalar - 'Acik, koyu ve AMOLED mod'",
+        "Responsive grid: Mobile 1 sutun, tablet 2, desktop 3"
+      ],
+      "e2e_tests": [
+        "6 ozellik karti gosterilmeli",
+        "Her kartta ikon, baslik ve aciklama olmali",
+        "Responsive grid dogru calismali"
+      ],
+      "acceptance_criteria": [
+        "6 ozellik karti gorsel olarak tutarli olmali",
+        "Her ozellik net sekilde aciklanmali",
+        "Responsive layout calismali"
+      ],
+      "depends_on": [
+        "MVP-055"
+      ]
+    },
+    {
+      "id": "MVP-057",
+      "category": "landing-page",
+      "priority": "high",
+      "phase": 5,
+      "title": "Build Landing Page - Pricing Section",
+      "description": "Landing page fiyatlandirma bolumu: 3 katmanli fiyat kartlari (Ucretsiz/Pro Aylik/Pro Yillik/Omur Boyu), ozellik karsilastirma, onerilen plan vurgulama.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/landing/components/Pricing.tsx",
+        "apps/landing/components/PricingCard.tsx"
+      ],
+      "steps": [
+        "apps/landing/components/PricingCard.tsx olustur: Plan adi, fiyat, periyot, ozellik listesi, CTA butonu, onerilen badge",
+        "apps/landing/components/Pricing.tsx olustur: 3-4 fiyat kartini yan yana goster",
+        "Ucretsiz: 0 TL, sinirli ozellikler listesi",
+        "Pro Aylik: 49.99 TL/ay, tum ozellikler",
+        "Pro Yillik: 349.99 TL/yil, '%42 tasarruf' badge, onerilen plan",
+        "Omur Boyu: 999.99 TL tek seferlik",
+        "Onerilen plani farkli renk/border ile vurgula"
+      ],
+      "e2e_tests": [
+        "Fiyatlandirma bolumunde tum planlar gosterilmeli",
+        "Onerilen plan vurgulanmali",
+        "Fiyatlar dogru gosterilmeli"
+      ],
+      "acceptance_criteria": [
+        "Tum fiyatlandirma secenekleri gosterilmeli",
+        "Onerilen plan gorsel olarak farkli olmali",
+        "Ozellik karsilastirmasi net olmali"
+      ],
+      "depends_on": [
+        "MVP-055"
+      ]
+    },
+    {
+      "id": "MVP-058",
+      "category": "landing-page",
+      "priority": "high",
+      "phase": 5,
+      "title": "Build Landing Page - App Store Links & Download CTA",
+      "description": "App Store ve Google Play badge'leri, QR kod ile indirme, scroll sirasinda gorunen sticky CTA bar.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/landing/components/DownloadCTA.tsx",
+        "apps/landing/components/StickyCTA.tsx"
+      ],
+      "steps": [
+        "apps/landing/components/DownloadCTA.tsx olustur: Buyuk CTA bolumu, 'Simdi Indirin' basligi, App Store + Google Play SVG badge'leri",
+        "QR kod olusturma: Uygulama indirme linkini QR kod olarak goster",
+        "apps/landing/components/StickyCTA.tsx olustur: Scroll sonrasi gorunen sticky bar, 'Ucretsiz Indir' butonu",
+        "Sticky bar: Hero section gorunurken gizli, kaybolunca goster"
+      ],
+      "e2e_tests": [
+        "App Store ve Google Play badge'leri gorunmeli",
+        "Badge'lere tiklandiginda ilgili store acilmali",
+        "Scroll sonrasi sticky CTA bar gosterilmeli"
+      ],
+      "acceptance_criteria": [
+        "Store badge'leri dogru calismali",
+        "Sticky CTA scroll davranisi dogru olmali"
+      ],
+      "depends_on": [
+        "MVP-055"
+      ]
+    },
+    {
+      "id": "MVP-059",
+      "category": "landing-page",
+      "priority": "medium",
+      "phase": 5,
+      "title": "Build Landing Page - Footer & Legal Pages",
+      "description": "Footer: linkler, sosyal medya, copyright. Yasal sayfalar: Gizlilik Politikasi (KVKK uyumlu), Kullanim Kosullari, Cerez Politikasi.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/landing/components/Footer.tsx",
+        "apps/landing/app/privacy/page.tsx",
+        "apps/landing/app/terms/page.tsx"
+      ],
+      "steps": [
+        "apps/landing/components/Footer.tsx olustur: Logo, navigasyon linkleri, sosyal medya ikonlari, copyright",
+        "apps/landing/app/privacy/page.tsx olustur: KVKK uyumlu gizlilik politikasi",
+        "KVKK gereksinimleri: Veri sorumlusu bilgisi, islenen veriler, islem amaci, yasal dayanak, veri saklama suresi, haklariniz bolumu",
+        "apps/landing/app/terms/page.tsx olustur: Kullanim kosullari",
+        "Iletisim bilgisi: E-posta, destek linki"
+      ],
+      "e2e_tests": [
+        "Footer tum linkleri icermeli",
+        "Gizlilik politikasi sayfasi acilabilmeli",
+        "Kullanim kosullari sayfasi acilabilmeli"
+      ],
+      "acceptance_criteria": [
+        "Footer tum gerekli linkleri icermeli",
+        "KVKK uyumlu gizlilik politikasi olmali",
+        "Kullanim kosullari olmali"
+      ],
+      "depends_on": [
+        "MVP-055"
+      ]
+    },
+    {
+      "id": "MVP-060",
+      "category": "landing-page",
+      "priority": "medium",
+      "phase": 5,
+      "title": "Landing Page - SEO & Meta Tags",
+      "description": "Next.js metadata API ile SEO optimizasyonu. Open Graph, Twitter cards, structured data (JSON-LD), sitemap.xml, robots.txt.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/landing/app/layout.tsx",
+        "apps/landing/app/sitemap.ts",
+        "apps/landing/app/robots.ts"
+      ],
+      "steps": [
+        "apps/landing/app/layout.tsx icinde metadata export: title, description, openGraph, twitter",
+        "Open Graph: og:title, og:description, og:image, og:url, og:type",
+        "Twitter Card: twitter:card, twitter:title, twitter:description, twitter:image",
+        "JSON-LD structured data: SoftwareApplication schema",
+        "apps/landing/app/sitemap.ts olustur: Tum sayfalarin sitemap'i",
+        "apps/landing/app/robots.ts olustur: Crawl izinleri ve sitemap referansi"
+      ],
+      "e2e_tests": [
+        "Sayfa basliginda dogru title olmali",
+        "Open Graph meta tag'leri mevcut olmali",
+        "sitemap.xml eriselebilir olmali",
+        "robots.txt eriselebilir olmali"
+      ],
+      "acceptance_criteria": [
+        "SEO meta tag'leri eksiksiz olmali",
+        "Open Graph ve Twitter Card'lar calismali",
+        "Sitemap ve robots.txt hazir olmali"
+      ],
+      "depends_on": [
+        "MVP-055"
+      ]
+    },
+    {
+      "id": "MVP-061",
+      "category": "landing-page",
+      "priority": "high",
+      "phase": 5,
+      "title": "Landing Page - Responsive Design & Performance",
+      "description": "Tam responsive layout (mobile/tablet/desktop), performans optimizasyonu (gorsel optimizasyonu, lazy loading), Lighthouse skoru >90.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/landing/app/globals.css",
+        "apps/landing/tailwind.config.ts"
+      ],
+      "steps": [
+        "Tailwind responsive breakpoint'leri kontrol et: sm, md, lg, xl",
+        "Her section'i 3 gorunumde test et: 375px (mobile), 768px (tablet), 1440px (desktop)",
+        "Gorsel optimizasyonu: Next.js Image component ile otomatik boyutlandirma, WebP format",
+        "Lazy loading: Ekran disi section'lari IntersectionObserver ile lazy yukle",
+        "Font optimizasyonu: next/font ile font yukleme",
+        "Lighthouse audit: Performance, Accessibility, Best Practices, SEO >90 hedefi",
+        "Core Web Vitals: LCP <2.5s, FID <100ms, CLS <0.1"
+      ],
+      "e2e_tests": [
+        "Mobile gorunumde tum section'lar okunabilir olmali",
+        "Desktop gorunumde yan yana layout'lar calismali",
+        "Gorseller optimize boyutlarda yuklenmeli",
+        "Lighthouse Performance skoru >90 olmali"
+      ],
+      "acceptance_criteria": [
+        "Mobile/tablet/desktop icin responsive tasarim calismali",
+        "Gorsel ve font optimizasyonu yapilmis olmali",
+        "Lighthouse skoru >90 olmali"
+      ],
+      "depends_on": [
+        "MVP-055",
+        "MVP-056",
+        "MVP-057",
+        "MVP-058"
+      ]
+    },
+    {
+      "id": "MVP-062",
+      "category": "landing-page",
+      "priority": "medium",
+      "phase": 5,
+      "title": "Landing Page - Analytics Integration",
+      "description": "Google Analytics 4, heatmap araci (Clarity/Hotjar), store tiklama donusum takibi, ozel eventler.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/landing/lib/analytics.ts",
+        "apps/landing/components/AnalyticsProvider.tsx",
+        "apps/landing/app/layout.tsx"
+      ],
+      "steps": [
+        "apps/landing/lib/analytics.ts olustur: GA4 event gonderme fonksiyonlari, pageview, custom event",
+        "apps/landing/components/AnalyticsProvider.tsx olustur: GA4 script yukleme, consent yonetimi",
+        "GA4 entegrasyonu: gtag.js script'ini layout'a ekle",
+        "Donusum takibi: App Store/Google Play buton tiklamalari icin event",
+        "Heatmap araci: Microsoft Clarity veya Hotjar script'i ekle",
+        "Cerez onay banner'i: KVKK uyumlu cerez izni"
+      ],
+      "e2e_tests": [
+        "GA4 script'i sayfa yuklendiginde yuklenmeli",
+        "Store buton tiklamalarinda event gonderilmeli",
+        "Cerez onay banner'i gosterilmeli"
+      ],
+      "acceptance_criteria": [
+        "GA4 entegre edilmis olmali",
+        "Donusum takibi calismali",
+        "KVKK uyumlu cerez izni olmali"
+      ],
+      "depends_on": [
+        "MVP-055"
+      ]
+    },
+    {
+      "id": "MVP-063",
+      "category": "landing-page",
+      "priority": "medium",
+      "phase": 5,
+      "title": "Landing Page - Email Waitlist/Newsletter Signup",
+      "description": "Email yakalama formu, Supabase edge function ile email kaydetme, basari/hata durumlari, KVKK onay checkbox.",
+      "passes": false,
+      "files_to_modify": [
+        "apps/landing/components/NewsletterSignup.tsx",
+        "supabase/functions/collect-email/index.ts",
+        "supabase/migrations/006_waitlist_table.sql"
+      ],
+      "steps": [
+        "supabase/migrations/006_waitlist_table.sql olustur: waitlist tablosu (id, email UNIQUE, kvkk_consent, created_at)",
+        "supabase/functions/collect-email/index.ts olustur: Edge function, email validation, duplicate kontrolu, insert",
+        "apps/landing/components/NewsletterSignup.tsx olustur: Email input, KVKK onay checkbox, 'Haberdar Ol' butonu",
+        "Form dogrulama: Email format, KVKK onay zorunlu",
+        "Basari durumu: 'Tesekkurler! Sizi haberdar edecegiz' mesaji",
+        "Hata durumu: 'Bu email zaten kayitli' veya genel hata mesaji",
+        "Edge function guvenlik: Rate limiting, email format dogrulama"
+      ],
+      "e2e_tests": [
+        "Gecerli email ve KVKK onayi ile kayit basarili olmali",
+        "Ayni email ile tekrar kayit hatasi gosterilmeli",
+        "KVKK onayi olmadan form gonderilemememli",
+        "Gecersiz email formatinda hata gosterilmeli"
+      ],
+      "acceptance_criteria": [
+        "Email kayit formu calismali",
+        "Edge function email'i Supabase'e kaydetmeli",
+        "KVKK onay checkbox zorunlu olmali",
+        "Duplicate email kontrolu calismali"
+      ],
+      "depends_on": [
+        "MVP-055",
+        "MVP-003"
+      ]
+    }
+  ]
+}

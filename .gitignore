@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+
+# turbo
+.turbo/
+
+# build outputs
+dist/
+
+# expo
+.expo/
+ios/
+android/
+
+# next.js
+.next/
+out/
+
+# env files
+.env
+.env.local
+.env.*.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# misc
+*.tsbuildinfo
