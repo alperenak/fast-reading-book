@@ -1,0 +1,1554 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": "2026-02-08",
+  "modes": [
+    {
+      "id": "single-word-rsvp",
+      "name": "Tek Kelime RSVP",
+      "nameEn": "Single Word RSVP",
+      "category": "rsvp",
+      "description": "Kelimeleri tek tek gösterir, her kelime ekranın merkezinde belirir",
+      "descriptionEn": "Shows words one at a time, each word appears in the center of the screen",
+      "icon": "eye-outline",
+      "premium": false,
+      "difficulty": "beginner",
+      "configFields": [
+        {
+          "key": "wpm",
+          "type": "slider",
+          "min": 100,
+          "max": 1000,
+          "default": 250,
+          "step": 10,
+          "label": "Okuma Hızı (KPD)",
+          "labelEn": "Reading Speed (WPM)"
+        },
+        {
+          "key": "fontSize",
+          "type": "slider",
+          "min": 16,
+          "max": 48,
+          "default": 24,
+          "step": 2,
+          "label": "Yazı Boyutu",
+          "labelEn": "Font Size"
+        },
+        {
+          "key": "enableORP",
+          "type": "toggle",
+          "default": true,
+          "label": "ORP Vurgulama",
+          "labelEn": "ORP Highlighting"
+        }
+      ],
+      "features": ["orp", "pacer", "punctuation-delay"],
+      "bestFor": "Temel hızlı okuma pratiği için ideal",
+      "bestForEn": "Ideal for basic speed reading practice"
+    },
+    {
+      "id": "multi-word-rsvp",
+      "name": "Çoklu Kelime RSVP",
+      "nameEn": "Multi-Word RSVP",
+      "category": "rsvp",
+      "description": "Aynı anda 2-4 kelime gösterir, daha doğal okuma akışı sağlar",
+      "descriptionEn": "Shows 2-4 words at a time, provides more natural reading flow",
+      "icon": "layers-outline",
+      "premium": false,
+      "difficulty": "intermediate",
+      "configFields": [
+        {
+          "key": "wpm",
+          "type": "slider",
+          "min": 150,
+          "max": 1000,
+          "default": 300,
+          "step": 10,
+          "label": "Okuma Hızı (KPD)",
+          "labelEn": "Reading Speed (WPM)"
+        },
+        {
+          "key": "wordsPerGroup",
+          "type": "slider",
+          "min": 2,
+          "max": 5,
+          "default": 3,
+          "step": 1,
+          "label": "Grup Başına Kelime",
+          "labelEn": "Words Per Group"
+        },
+        {
+          "key": "groupingStrategy",
+          "type": "select",
+          "options": ["fixed", "semantic"],
+          "default": "semantic",
+          "label": "Gruplama Stratejisi",
+          "labelEn": "Grouping Strategy"
+        }
+      ],
+      "features": ["orp", "pacer", "semantic-grouping"],
+      "bestFor": "Orta seviye okuyucular için daha hızlı akış",
+      "bestForEn": "Faster flow for intermediate readers"
+    },
+    {
+      "id": "chunked-rsvp",
+      "name": "Parçalı RSVP",
+      "nameEn": "Chunked RSVP",
+      "category": "rsvp",
+      "description": "Anlamlı cümle parçaları halinde metin gösterir",
+      "descriptionEn": "Shows text in meaningful phrase-based chunks",
+      "icon": "cube-outline",
+      "premium": false,
+      "difficulty": "intermediate",
+      "configFields": [
+        {
+          "key": "wpm",
+          "type": "slider",
+          "min": 200,
+          "max": 1200,
+          "default": 350,
+          "step": 10,
+          "label": "Okuma Hızı (KPD)",
+          "labelEn": "Reading Speed (WPM)"
+        },
+        {
+          "key": "chunkSize",
+          "type": "slider",
+          "min": 3,
+          "max": 8,
+          "default": 5,
+          "step": 1,
+          "label": "Parça Boyutu",
+          "labelEn": "Chunk Size"
+        },
+        {
+          "key": "semanticGrouping",
+          "type": "toggle",
+          "default": true,
+          "label": "Anlamsal Gruplama",
+          "labelEn": "Semantic Grouping"
+        }
+      ],
+      "features": ["pacer", "semantic-grouping", "phrase-parsing"],
+      "bestFor": "Bağlam koruyarak hızlı okuma",
+      "bestForEn": "Speed reading while maintaining context"
+    },
+    {
+      "id": "spritz-style",
+      "name": "Spritz Tarzı",
+      "nameEn": "Spritz Style",
+      "category": "rsvp",
+      "description": "Sabit ORP konumu ile optimum dikkat noktası",
+      "descriptionEn": "Fixed ORP position for optimal recognition point",
+      "icon": "flash-outline",
+      "premium": true,
+      "difficulty": "beginner",
+      "configFields": [
+        {
+          "key": "wpm",
+          "type": "slider",
+          "min": 100,
+          "max": 1000,
+          "default": 250,
+          "step": 10,
+          "label": "Okuma Hızı (KPD)",
+          "labelEn": "Reading Speed (WPM)"
+        },
+        {
+          "key": "orpColor",
+          "type": "color",
+          "default": "#FF6B6B",
+          "label": "ORP Rengi",
+          "labelEn": "ORP Color"
+        },
+        {
+          "key": "guideLines",
+          "type": "toggle",
+          "default": true,
+          "label": "Rehber Çizgiler",
+          "labelEn": "Guide Lines"
+        },
+        {
+          "key": "fontSize",
+          "type": "slider",
+          "min": 18,
+          "max": 48,
+          "default": 26,
+          "step": 2,
+          "label": "Yazı Boyutu",
+          "labelEn": "Font Size"
+        }
+      ],
+      "features": ["fixed-orp", "guide-lines", "pacer"],
+      "bestFor": "Maksimum hız için optimize edilmiş okuma",
+      "bestForEn": "Reading optimized for maximum speed"
+    },
+    {
+      "id": "gradient-rsvp",
+      "name": "Gradyan RSVP",
+      "nameEn": "Gradient RSVP",
+      "category": "rsvp",
+      "description": "Kelimelere renk gradyanı uygular, odağı artırır",
+      "descriptionEn": "Applies color gradient to words, increases focus",
+      "icon": "color-palette-outline",
+      "premium": true,
+      "difficulty": "intermediate",
+      "configFields": [
+        {
+          "key": "wpm",
+          "type": "slider",
+          "min": 150,
+          "max": 1000,
+          "default": 300,
+          "step": 10,
+          "label": "Okuma Hızı (KPD)",
+          "labelEn": "Reading Speed (WPM)"
+        },
+        {
+          "key": "gradientColors",
+          "type": "color-pair",
+          "default": ["#667EEA", "#764BA2"],
+          "label": "Gradyan Renkleri",
+          "labelEn": "Gradient Colors"
+        },
+        {
+          "key": "fadeStrength",
+          "type": "slider",
+          "min": 0,
+          "max": 100,
+          "default": 50,
+          "step": 5,
+          "label": "Solma Gücü (%)",
+          "labelEn": "Fade Strength (%)"
+        }
+      ],
+      "features": ["color-gradient", "pacer", "orp"],
+      "bestFor": "Görsel odak için renk kullanımı",
+      "bestForEn": "Using color for visual focus"
+    },
+    {
+      "id": "adaptive-rsvp",
+      "name": "Adaptif RSVP",
+      "nameEn": "Adaptive RSVP",
+      "category": "rsvp",
+      "description": "Kelime karmaşıklığına göre otomatik hız ayarı",
+      "descriptionEn": "Auto-adjusts speed based on word complexity",
+      "icon": "analytics-outline",
+      "premium": true,
+      "difficulty": "advanced",
+      "configFields": [
+        {
+          "key": "baseWpm",
+          "type": "slider",
+          "min": 200,
+          "max": 800,
+          "default": 350,
+          "step": 10,
+          "label": "Temel Hız (KPD)",
+          "labelEn": "Base Speed (WPM)"
+        },
+        {
+          "key": "complexityWeight",
+          "type": "slider",
+          "min": 0,
+          "max": 100,
+          "default": 50,
+          "step": 5,
+          "label": "Karmaşıklık Ağırlığı (%)",
+          "labelEn": "Complexity Weight (%)"
+        },
+        {
+          "key": "adaptationSpeed",
+          "type": "select",
+          "options": ["slow", "medium", "fast"],
+          "default": "medium",
+          "label": "Adaptasyon Hızı",
+          "labelEn": "Adaptation Speed"
+        }
+      ],
+      "features": ["ai-speed-adjustment", "complexity-analysis", "pacer"],
+      "bestFor": "Akıllı, kişiselleştirilmiş okuma deneyimi",
+      "bestForEn": "Smart, personalized reading experience"
+    },
+    {
+      "id": "classic-scroll",
+      "name": "Klasik Kaydırma",
+      "nameEn": "Classic Scroll",
+      "category": "scroll",
+      "description": "Otomatik kaydırma ile geleneksel metin okuma",
+      "descriptionEn": "Traditional text reading with auto-scroll",
+      "icon": "arrow-down-outline",
+      "premium": false,
+      "difficulty": "beginner",
+      "configFields": [
+        {
+          "key": "scrollSpeed",
+          "type": "slider",
+          "min": 1,
+          "max": 100,
+          "default": 25,
+          "step": 1,
+          "label": "Kaydırma Hızı",
+          "labelEn": "Scroll Speed"
+        },
+        {
+          "key": "fontSize",
+          "type": "slider",
+          "min": 14,
+          "max": 32,
+          "default": 18,
+          "step": 2,
+          "label": "Yazı Boyutu",
+          "labelEn": "Font Size"
+        },
+        {
+          "key": "lineHeight",
+          "type": "slider",
+          "min": 1.2,
+          "max": 2.5,
+          "default": 1.6,
+          "step": 0.1,
+          "label": "Satır Yüksekliği",
+          "labelEn": "Line Height"
+        }
+      ],
+      "features": ["auto-scroll", "adjustable-speed", "pause-control"],
+      "bestFor": "Rahat, geleneksel okuma deneyimi",
+      "bestForEn": "Comfortable, traditional reading experience"
+    },
+    {
+      "id": "page-turn",
+      "name": "Sayfa Çevirme",
+      "nameEn": "Page Turn",
+      "category": "scroll",
+      "description": "Animasyonlu sayfa geçişleri ile kitap deneyimi",
+      "descriptionEn": "Book-like experience with animated page transitions",
+      "icon": "book-outline",
+      "premium": false,
+      "difficulty": "beginner",
+      "configFields": [
+        {
+          "key": "wordsPerPage",
+          "type": "slider",
+          "min": 50,
+          "max": 500,
+          "default": 200,
+          "step": 10,
+          "label": "Sayfa Başına Kelime",
+          "labelEn": "Words Per Page"
+        },
+        {
+          "key": "animation",
+          "type": "select",
+          "options": ["slide", "fade", "curl", "none"],
+          "default": "slide",
+          "label": "Geçiş Animasyonu",
+          "labelEn": "Transition Animation"
+        },
+        {
+          "key": "autoAdvance",
+          "type": "toggle",
+          "default": false,
+          "label": "Otomatik İlerleme",
+          "labelEn": "Auto Advance"
+        },
+        {
+          "key": "advanceDelay",
+          "type": "slider",
+          "min": 5,
+          "max": 60,
+          "default": 15,
+          "step": 1,
+          "label": "İlerleme Gecikmesi (sn)",
+          "labelEn": "Advance Delay (sec)"
+        }
+      ],
+      "features": ["page-animations", "gesture-control", "auto-advance"],
+      "bestFor": "Geleneksel kitap okuma hissi",
+      "bestForEn": "Traditional book reading feel"
+    },
+    {
+      "id": "line-focus",
+      "name": "Satır Odak",
+      "nameEn": "Line Focus",
+      "category": "scroll",
+      "description": "Mevcut satırı vurgular, diğerlerini soldurur",
+      "descriptionEn": "Highlights current line, dims others",
+      "icon": "remove-outline",
+      "premium": true,
+      "difficulty": "intermediate",
+      "configFields": [
+        {
+          "key": "focusLines",
+          "type": "slider",
+          "min": 1,
+          "max": 3,
+          "default": 1,
+          "step": 1,
+          "label": "Odak Satır Sayısı",
+          "labelEn": "Focus Lines Count"
+        },
+        {
+          "key": "dimOpacity",
+          "type": "slider",
+          "min": 10,
+          "max": 90,
+          "default": 40,
+          "step": 5,
+          "label": "Solma Opaklığı (%)",
+          "labelEn": "Dim Opacity (%)"
+        },
+        {
+          "key": "highlightColor",
+          "type": "color",
+          "default": "#FFF3CD",
+          "label": "Vurgulama Rengi",
+          "labelEn": "Highlight Color"
+        },
+        {
+          "key": "scrollSpeed",
+          "type": "slider",
+          "min": 1,
+          "max": 50,
+          "default": 15,
+          "step": 1,
+          "label": "Kaydırma Hızı",
+          "labelEn": "Scroll Speed"
+        }
+      ],
+      "features": ["line-highlighting", "auto-scroll", "focus-control"],
+      "bestFor": "Dikkat dağınıklığını azaltma",
+      "bestForEn": "Reducing reading distractions"
+    },
+    {
+      "id": "karaoke-highlight",
+      "name": "Karaoke Vurgulama",
+      "nameEn": "Karaoke Highlight",
+      "category": "scroll",
+      "description": "Akan metinde kelime kelime vurgulama",
+      "descriptionEn": "Word-by-word highlighting in flowing text",
+      "icon": "musical-notes-outline",
+      "premium": true,
+      "difficulty": "intermediate",
+      "configFields": [
+        {
+          "key": "wpm",
+          "type": "slider",
+          "min": 150,
+          "max": 800,
+          "default": 300,
+          "step": 10,
+          "label": "Okuma Hızı (KPD)",
+          "labelEn": "Reading Speed (WPM)"
+        },
+        {
+          "key": "highlightColor",
+          "type": "color",
+          "default": "#4ECDC4",
+          "label": "Vurgulama Rengi",
+          "labelEn": "Highlight Color"
+        },
+        {
+          "key": "scrollBehavior",
+          "type": "select",
+          "options": ["auto", "manual", "hybrid"],
+          "default": "auto",
+          "label": "Kaydırma Davranışı",
+          "labelEn": "Scroll Behavior"
+        },
+        {
+          "key": "previewLines",
+          "type": "slider",
+          "min": 2,
+          "max": 10,
+          "default": 5,
+          "step": 1,
+          "label": "Önizleme Satırları",
+          "labelEn": "Preview Lines"
+        }
+      ],
+      "features": ["word-highlight", "auto-scroll", "pacer"],
+      "bestFor": "Görsel takip ile hızlı okuma",
+      "bestForEn": "Speed reading with visual tracking"
+    },
+    {
+      "id": "bionic-reading",
+      "name": "Biyonik Okuma",
+      "nameEn": "Bionic Reading",
+      "category": "typography",
+      "description": "Kelimelerin ilk harflerini kalınlaştırır",
+      "descriptionEn": "Bolds first letters of words for faster recognition",
+      "icon": "fitness-outline",
+      "premium": false,
+      "difficulty": "beginner",
+      "configFields": [
+        {
+          "key": "fixationStrength",
+          "type": "select",
+          "options": ["light", "medium", "strong"],
+          "default": "medium",
+          "label": "Sabitleme Gücü",
+          "labelEn": "Fixation Strength"
+        },
+        {
+          "key": "fontSize",
+          "type": "slider",
+          "min": 14,
+          "max": 32,
+          "default": 18,
+          "step": 2,
+          "label": "Yazı Boyutu",
+          "labelEn": "Font Size"
+        },
+        {
+          "key": "lineSpacing",
+          "type": "slider",
+          "min": 1.2,
+          "max": 2.5,
+          "default": 1.6,
+          "step": 0.1,
+          "label": "Satır Aralığı",
+          "labelEn": "Line Spacing"
+        }
+      ],
+      "features": ["bold-fixation", "adjustable-strength", "natural-flow"],
+      "bestFor": "Daha hızlı kelime tanıma",
+      "bestForEn": "Faster word recognition"
+    },
+    {
+      "id": "beeline-reader",
+      "name": "BeeLine Okuma",
+      "nameEn": "BeeLine Reader",
+      "category": "typography",
+      "description": "Satırlar arası renk gradyanı ile göz rehberliği",
+      "descriptionEn": "Color gradient across lines for eye guidance",
+      "icon": "color-fill-outline",
+      "premium": true,
+      "difficulty": "intermediate",
+      "configFields": [
+        {
+          "key": "colorScheme",
+          "type": "select",
+          "options": ["blue-red", "green-purple", "orange-blue", "custom"],
+          "default": "blue-red",
+          "label": "Renk Şeması",
+          "labelEn": "Color Scheme"
+        },
+        {
+          "key": "gradientStrength",
+          "type": "slider",
+          "min": 10,
+          "max": 100,
+          "default": 60,
+          "step": 5,
+          "label": "Gradyan Gücü (%)",
+          "labelEn": "Gradient Strength (%)"
+        },
+        {
+          "key": "fontSize",
+          "type": "slider",
+          "min": 14,
+          "max": 32,
+          "default": 18,
+          "step": 2,
+          "label": "Yazı Boyutu",
+          "labelEn": "Font Size"
+        }
+      ],
+      "features": ["line-gradient", "eye-guidance", "color-customization"],
+      "bestFor": "Satır takibi zorluğu yaşayanlar",
+      "bestForEn": "Those with line tracking difficulty"
+    },
+    {
+      "id": "focus-spot",
+      "name": "Odak Noktası",
+      "nameEn": "Focus Spot",
+      "category": "typography",
+      "description": "Okuma pozisyonunu takip eden projektör efekti",
+      "descriptionEn": "Spotlight effect that follows reading position",
+      "icon": "radio-button-on-outline",
+      "premium": true,
+      "difficulty": "intermediate",
+      "configFields": [
+        {
+          "key": "spotSize",
+          "type": "slider",
+          "min": 50,
+          "max": 300,
+          "default": 150,
+          "step": 10,
+          "label": "Nokta Boyutu (px)",
+          "labelEn": "Spot Size (px)"
+        },
+        {
+          "key": "spotShape",
+          "type": "select",
+          "options": ["circle", "rectangle", "line"],
+          "default": "circle",
+          "label": "Nokta Şekli",
+          "labelEn": "Spot Shape"
+        },
+        {
+          "key": "dimAmount",
+          "type": "slider",
+          "min": 20,
+          "max": 90,
+          "default": 60,
+          "step": 5,
+          "label": "Karartma Miktarı (%)",
+          "labelEn": "Dim Amount (%)"
+        },
+        {
+          "key": "trackingSpeed",
+          "type": "slider",
+          "min": 1,
+          "max": 20,
+          "default": 8,
+          "step": 1,
+          "label": "Takip Hızı",
+          "labelEn": "Tracking Speed"
+        }
+      ],
+      "features": ["spotlight", "dim-surroundings", "auto-tracking"],
+      "bestFor": "Derin odak gerektiren okuma",
+      "bestForEn": "Reading requiring deep focus"
+    },
+    {
+      "id": "peripheral-vision",
+      "name": "Çevresel Görüş",
+      "nameEn": "Peripheral Vision",
+      "category": "eye-training",
+      "description": "Görülebilir metin alanını kademeli genişletir",
+      "descriptionEn": "Progressively expands visible text area",
+      "icon": "scan-outline",
+      "premium": true,
+      "difficulty": "advanced",
+      "configFields": [
+        {
+          "key": "initialWidth",
+          "type": "slider",
+          "min": 3,
+          "max": 15,
+          "default": 7,
+          "step": 1,
+          "label": "Başlangıç Genişliği (kelime)",
+          "labelEn": "Initial Width (words)"
+        },
+        {
+          "key": "expansionRate",
+          "type": "slider",
+          "min": 1,
+          "max": 10,
+          "default": 3,
+          "step": 1,
+          "label": "Genişleme Hızı (%/dk)",
+          "labelEn": "Expansion Rate (%/min)"
+        },
+        {
+          "key": "trainingDuration",
+          "type": "slider",
+          "min": 5,
+          "max": 60,
+          "default": 20,
+          "step": 5,
+          "label": "Eğitim Süresi (dk)",
+          "labelEn": "Training Duration (min)"
+        },
+        {
+          "key": "maxWidth",
+          "type": "slider",
+          "min": 10,
+          "max": 30,
+          "default": 20,
+          "step": 1,
+          "label": "Maksimum Genişlik (kelime)",
+          "labelEn": "Maximum Width (words)"
+        }
+      ],
+      "features": ["progressive-expansion", "eye-training", "tracking-metrics"],
+      "bestFor": "Göz alanı genişliğini artırma",
+      "bestForEn": "Expanding eye span width"
+    },
+    {
+      "id": "saccade-training",
+      "name": "Sakkad Eğitimi",
+      "nameEn": "Saccade Training",
+      "category": "eye-training",
+      "description": "Sabitleme noktaları arası göz hareketini eğitir",
+      "descriptionEn": "Trains eye jumps between fixation points",
+      "icon": "git-compare-outline",
+      "premium": true,
+      "difficulty": "advanced",
+      "configFields": [
+        {
+          "key": "jumpDistance",
+          "type": "slider",
+          "min": 3,
+          "max": 15,
+          "default": 7,
+          "step": 1,
+          "label": "Atlama Mesafesi (kelime)",
+          "labelEn": "Jump Distance (words)"
+        },
+        {
+          "key": "fixationDuration",
+          "type": "slider",
+          "min": 100,
+          "max": 1000,
+          "default": 300,
+          "step": 50,
+          "label": "Sabitleme Süresi (ms)",
+          "labelEn": "Fixation Duration (ms)"
+        },
+        {
+          "key": "numberOfPoints",
+          "type": "slider",
+          "min": 2,
+          "max": 5,
+          "default": 3,
+          "step": 1,
+          "label": "Nokta Sayısı",
+          "labelEn": "Number of Points"
+        },
+        {
+          "key": "difficulty",
+          "type": "select",
+          "options": ["beginner", "intermediate", "advanced", "expert"],
+          "default": "intermediate",
+          "label": "Zorluk Seviyesi",
+          "labelEn": "Difficulty Level"
+        }
+      ],
+      "features": ["saccade-practice", "fixation-timing", "progress-tracking"],
+      "bestFor": "Göz hareketlerini optimize etme",
+      "bestForEn": "Optimizing eye movements"
+    },
+    {
+      "id": "meta-guide",
+      "name": "Meta Rehber",
+      "nameEn": "Meta Guide",
+      "category": "eye-training",
+      "description": "Hareketli işaretçi ile göz hareketi rehberliği",
+      "descriptionEn": "Moving pointer guides eye movement",
+      "icon": "navigate-outline",
+      "premium": true,
+      "difficulty": "intermediate",
+      "configFields": [
+        {
+          "key": "guideType",
+          "type": "select",
+          "options": ["dot", "line", "highlight", "arrow"],
+          "default": "dot",
+          "label": "Rehber Tipi",
+          "labelEn": "Guide Type"
+        },
+        {
+          "key": "guideSpeed",
+          "type": "slider",
+          "min": 100,
+          "max": 800,
+          "default": 250,
+          "step": 10,
+          "label": "Rehber Hızı (KPD)",
+          "labelEn": "Guide Speed (WPM)"
+        },
+        {
+          "key": "guideColor",
+          "type": "color",
+          "default": "#FF6B6B",
+          "label": "Rehber Rengi",
+          "labelEn": "Guide Color"
+        },
+        {
+          "key": "smoothness",
+          "type": "slider",
+          "min": 1,
+          "max": 10,
+          "default": 5,
+          "step": 1,
+          "label": "Hareket Yumuşaklığı",
+          "labelEn": "Movement Smoothness"
+        }
+      ],
+      "features": ["visual-pacer", "smooth-animation", "customizable-guide"],
+      "bestFor": "Göz koordinasyonu geliştirme",
+      "bestForEn": "Developing eye coordination"
+    },
+    {
+      "id": "timed-challenge",
+      "name": "Zamanlı Meydan Okuma",
+      "nameEn": "Timed Challenge",
+      "category": "gamified",
+      "description": "Belirli sürede hedef kelime sayısına ulaşma",
+      "descriptionEn": "Read target number of words in set time",
+      "icon": "timer-outline",
+      "premium": false,
+      "difficulty": "intermediate",
+      "configFields": [
+        {
+          "key": "targetWords",
+          "type": "slider",
+          "min": 100,
+          "max": 2000,
+          "default": 500,
+          "step": 50,
+          "label": "Hedef Kelime",
+          "labelEn": "Target Words"
+        },
+        {
+          "key": "timeLimit",
+          "type": "slider",
+          "min": 30,
+          "max": 600,
+          "default": 120,
+          "step": 10,
+          "label": "Süre Limiti (sn)",
+          "labelEn": "Time Limit (sec)"
+        },
+        {
+          "key": "difficultyProgression",
+          "type": "toggle",
+          "default": true,
+          "label": "Zorluk İlerlemesi",
+          "labelEn": "Difficulty Progression"
+        },
+        {
+          "key": "showCountdown",
+          "type": "toggle",
+          "default": true,
+          "label": "Geri Sayım Göster",
+          "labelEn": "Show Countdown"
+        }
+      ],
+      "features": ["timer", "progress-bar", "achievement-system"],
+      "bestFor": "Motivasyonlu hız geliştirme",
+      "bestForEn": "Motivated speed improvement"
+    },
+    {
+      "id": "sprint-reading",
+      "name": "Sprint Okuma",
+      "nameEn": "Sprint Reading",
+      "category": "gamified",
+      "description": "Kısa yoğun okuma patlamaları ile antrenman",
+      "descriptionEn": "Short intense reading bursts for training",
+      "icon": "flash-outline",
+      "premium": false,
+      "difficulty": "intermediate",
+      "configFields": [
+        {
+          "key": "sprintDuration",
+          "type": "slider",
+          "min": 15,
+          "max": 180,
+          "default": 60,
+          "step": 15,
+          "label": "Sprint Süresi (sn)",
+          "labelEn": "Sprint Duration (sec)"
+        },
+        {
+          "key": "restDuration",
+          "type": "slider",
+          "min": 5,
+          "max": 60,
+          "default": 15,
+          "step": 5,
+          "label": "Dinlenme Süresi (sn)",
+          "labelEn": "Rest Duration (sec)"
+        },
+        {
+          "key": "numberOfSprints",
+          "type": "slider",
+          "min": 3,
+          "max": 20,
+          "default": 5,
+          "step": 1,
+          "label": "Sprint Sayısı",
+          "labelEn": "Number of Sprints"
+        },
+        {
+          "key": "autoIncrease",
+          "type": "toggle",
+          "default": true,
+          "label": "Otomatik Hız Artışı",
+          "labelEn": "Auto Speed Increase"
+        }
+      ],
+      "features": ["interval-training", "rest-periods", "performance-tracking"],
+      "bestFor": "Yüksek yoğunluklu okuma antrenmanı",
+      "bestForEn": "High-intensity reading training"
+    },
+    {
+      "id": "comprehension-race",
+      "name": "Kavrama Yarışı",
+      "nameEn": "Comprehension Race",
+      "category": "gamified",
+      "description": "Hız ve anlama testlerini birleştirir",
+      "descriptionEn": "Combines speed and comprehension quizzes",
+      "icon": "ribbon-outline",
+      "premium": true,
+      "difficulty": "advanced",
+      "configFields": [
+        {
+          "key": "quizFrequency",
+          "type": "slider",
+          "min": 100,
+          "max": 1000,
+          "default": 300,
+          "step": 50,
+          "label": "Sınav Sıklığı (kelime)",
+          "labelEn": "Quiz Frequency (words)"
+        },
+        {
+          "key": "penaltyForWrong",
+          "type": "slider",
+          "min": 0,
+          "max": 30,
+          "default": 10,
+          "step": 5,
+          "label": "Yanlış Cevap Cezası (sn)",
+          "labelEn": "Penalty For Wrong (sec)"
+        },
+        {
+          "key": "bonusForCorrect",
+          "type": "slider",
+          "min": 0,
+          "max": 30,
+          "default": 5,
+          "step": 5,
+          "label": "Doğru Cevap Bonusu (sn)",
+          "labelEn": "Bonus For Correct (sec)"
+        },
+        {
+          "key": "difficultyAdaptive",
+          "type": "toggle",
+          "default": true,
+          "label": "Adaptif Zorluk",
+          "labelEn": "Adaptive Difficulty"
+        }
+      ],
+      "features": ["comprehension-quiz", "score-system", "leaderboard"],
+      "bestFor": "Hız ve anlama dengesi",
+      "bestForEn": "Balancing speed and comprehension"
+    },
+    {
+      "id": "dyslexia-friendly",
+      "name": "Disleksi Dostu",
+      "nameEn": "Dyslexia Friendly",
+      "category": "accessibility",
+      "description": "OpenDyslexic font, Irlen kaplamaları, hece vurgulama",
+      "descriptionEn": "OpenDyslexic font, Irlen overlays, syllable highlighting",
+      "icon": "accessibility-outline",
+      "premium": false,
+      "difficulty": "beginner",
+      "configFields": [
+        {
+          "key": "fontFamily",
+          "type": "select",
+          "options": ["OpenDyslexic", "Comic Sans", "Arial", "Verdana"],
+          "default": "OpenDyslexic",
+          "label": "Yazı Tipi",
+          "labelEn": "Font Family"
+        },
+        {
+          "key": "letterSpacing",
+          "type": "slider",
+          "min": 0,
+          "max": 10,
+          "default": 2,
+          "step": 0.5,
+          "label": "Harf Aralığı (px)",
+          "labelEn": "Letter Spacing (px)"
+        },
+        {
+          "key": "wordSpacing",
+          "type": "slider",
+          "min": 0,
+          "max": 20,
+          "default": 5,
+          "step": 1,
+          "label": "Kelime Aralığı (px)",
+          "labelEn": "Word Spacing (px)"
+        },
+        {
+          "key": "overlayColor",
+          "type": "select",
+          "options": ["none", "blue", "green", "yellow", "pink", "custom"],
+          "default": "none",
+          "label": "Kaplama Rengi",
+          "labelEn": "Overlay Color"
+        },
+        {
+          "key": "syllableHighlight",
+          "type": "toggle",
+          "default": false,
+          "label": "Hece Vurgulama",
+          "labelEn": "Syllable Highlight"
+        }
+      ],
+      "features": ["dyslexia-font", "irlen-overlay", "syllable-separation"],
+      "bestFor": "Disleksi ile yaşayanlar",
+      "bestForEn": "Those with dyslexia"
+    },
+    {
+      "id": "low-vision",
+      "name": "Düşük Görüş",
+      "nameEn": "Low Vision",
+      "category": "accessibility",
+      "description": "Yüksek kontrast, TTS senkronizasyonu, ekstra büyük metin",
+      "descriptionEn": "High contrast, TTS sync, extra large text",
+      "icon": "eye-off-outline",
+      "premium": false,
+      "difficulty": "beginner",
+      "configFields": [
+        {
+          "key": "contrastTheme",
+          "type": "select",
+          "options": ["white-on-black", "black-on-white", "yellow-on-black", "custom"],
+          "default": "black-on-white",
+          "label": "Kontrast Teması",
+          "labelEn": "Contrast Theme"
+        },
+        {
+          "key": "fontSize",
+          "type": "slider",
+          "min": 24,
+          "max": 96,
+          "default": 36,
+          "step": 4,
+          "label": "Yazı Boyutu",
+          "labelEn": "Font Size"
+        },
+        {
+          "key": "ttsEnabled",
+          "type": "toggle",
+          "default": true,
+          "label": "Sesli Okuma",
+          "labelEn": "Text-to-Speech"
+        },
+        {
+          "key": "ttsRate",
+          "type": "slider",
+          "min": 0.5,
+          "max": 2.0,
+          "default": 1.0,
+          "step": 0.1,
+          "label": "Sesli Okuma Hızı",
+          "labelEn": "TTS Rate"
+        },
+        {
+          "key": "zoomLevel",
+          "type": "slider",
+          "min": 100,
+          "max": 400,
+          "default": 150,
+          "step": 25,
+          "label": "Yakınlaştırma (%)",
+          "labelEn": "Zoom Level (%)"
+        }
+      ],
+      "features": ["high-contrast", "text-to-speech", "magnification"],
+      "bestFor": "Görme zorluğu yaşayanlar",
+      "bestForEn": "Those with vision impairment"
+    },
+    {
+      "id": "adhd-focus",
+      "name": "DEHB Odak",
+      "nameEn": "ADHD Focus",
+      "category": "accessibility",
+      "description": "Pomodoro zamanlayıcı, parçalı okuma, dikkat dağıtıcısız",
+      "descriptionEn": "Pomodoro timer, chunked reading, distraction-free",
+      "icon": "eye-outline",
+      "premium": false,
+      "difficulty": "beginner",
+      "configFields": [
+        {
+          "key": "pomodoroMinutes",
+          "type": "slider",
+          "min": 5,
+          "max": 45,
+          "default": 25,
+          "step": 5,
+          "label": "Pomodoro Süresi (dk)",
+          "labelEn": "Pomodoro Minutes"
+        },
+        {
+          "key": "chunkSize",
+          "type": "slider",
+          "min": 50,
+          "max": 500,
+          "default": 150,
+          "step": 25,
+          "label": "Parça Boyutu (kelime)",
+          "labelEn": "Chunk Size (words)"
+        },
+        {
+          "key": "hideUI",
+          "type": "toggle",
+          "default": true,
+          "label": "Arayüzü Gizle",
+          "labelEn": "Hide UI"
+        },
+        {
+          "key": "ambientSound",
+          "type": "select",
+          "options": ["none", "white-noise", "rain", "forest", "cafe"],
+          "default": "none",
+          "label": "Ortam Sesi",
+          "labelEn": "Ambient Sound"
+        }
+      ],
+      "features": ["pomodoro-timer", "chunked-content", "minimal-ui"],
+      "bestFor": "DEHB ile yaşayanlar",
+      "bestForEn": "Those with ADHD"
+    },
+    {
+      "id": "motor-accessible",
+      "name": "Motor Erişilebilir",
+      "nameEn": "Motor Accessible",
+      "category": "accessibility",
+      "description": "Sesli kontrol, büyük hedefler, otomatik kaydırma",
+      "descriptionEn": "Voice control, large targets, auto-scroll",
+      "icon": "hand-left-outline",
+      "premium": false,
+      "difficulty": "beginner",
+      "configFields": [
+        {
+          "key": "voiceControl",
+          "type": "toggle",
+          "default": true,
+          "label": "Sesli Kontrol",
+          "labelEn": "Voice Control"
+        },
+        {
+          "key": "targetSize",
+          "type": "slider",
+          "min": 44,
+          "max": 120,
+          "default": 60,
+          "step": 4,
+          "label": "Hedef Boyutu (px)",
+          "labelEn": "Target Size (px)"
+        },
+        {
+          "key": "autoScrollSpeed",
+          "type": "slider",
+          "min": 1,
+          "max": 50,
+          "default": 10,
+          "step": 1,
+          "label": "Otomatik Kaydırma Hızı",
+          "labelEn": "Auto Scroll Speed"
+        },
+        {
+          "key": "gestures",
+          "type": "select",
+          "options": ["head-tracking", "eye-tracking", "switch-control", "none"],
+          "default": "none",
+          "label": "Hareket Kontrolü",
+          "labelEn": "Gesture Control"
+        }
+      ],
+      "features": ["voice-commands", "large-controls", "auto-navigation"],
+      "bestFor": "Motor beceri zorluğu yaşayanlar",
+      "bestForEn": "Those with motor skill challenges"
+    },
+    {
+      "id": "smart-auto-switch",
+      "name": "Akıllı Otomatik Geçiş",
+      "nameEn": "Smart Auto-Switch",
+      "category": "advanced",
+      "description": "Yapay zeka destekli mod geçişi",
+      "descriptionEn": "AI-driven mode switching based on context",
+      "icon": "swap-horizontal-outline",
+      "premium": true,
+      "difficulty": "advanced",
+      "configFields": [
+        {
+          "key": "enabledModes",
+          "type": "multi-select",
+          "options": ["single-word-rsvp", "multi-word-rsvp", "classic-scroll", "bionic-reading"],
+          "default": ["single-word-rsvp", "multi-word-rsvp"],
+          "label": "Aktif Modlar",
+          "labelEn": "Enabled Modes"
+        },
+        {
+          "key": "sensitivityLevel",
+          "type": "slider",
+          "min": 1,
+          "max": 10,
+          "default": 5,
+          "step": 1,
+          "label": "Hassasiyet Seviyesi",
+          "labelEn": "Sensitivity Level"
+        },
+        {
+          "key": "switchThreshold",
+          "type": "slider",
+          "min": 30,
+          "max": 300,
+          "default": 100,
+          "step": 10,
+          "label": "Geçiş Eşiği (kelime)",
+          "labelEn": "Switch Threshold (words)"
+        }
+      ],
+      "features": ["ai-analysis", "context-detection", "auto-optimization"],
+      "bestFor": "Maksimum adaptasyon ve verimlilik",
+      "bestForEn": "Maximum adaptation and efficiency"
+    },
+    {
+      "id": "custom-builder",
+      "name": "Özel Mod Oluşturucu",
+      "nameEn": "Custom Mode Builder",
+      "category": "advanced",
+      "description": "Tüm modlardan özellikleri karıştırın",
+      "descriptionEn": "Mix and match features from all modes",
+      "icon": "construct-outline",
+      "premium": true,
+      "difficulty": "advanced",
+      "configFields": [
+        {
+          "key": "selectedFeatures",
+          "type": "multi-select",
+          "options": ["orp", "pacer", "line-highlight", "color-gradient", "tts", "timer"],
+          "default": [],
+          "label": "Seçili Özellikler",
+          "labelEn": "Selected Features"
+        },
+        {
+          "key": "layout",
+          "type": "select",
+          "options": ["rsvp", "scroll", "hybrid"],
+          "default": "rsvp",
+          "label": "Temel Düzen",
+          "labelEn": "Base Layout"
+        },
+        {
+          "key": "saveName",
+          "type": "text",
+          "default": "Özel Modum",
+          "label": "Mod Adı",
+          "labelEn": "Mode Name"
+        }
+      ],
+      "features": ["feature-mixing", "custom-save", "unlimited-combinations"],
+      "bestFor": "Tam özelleştirme kontrolü",
+      "bestForEn": "Complete customization control"
+    },
+    {
+      "id": "dual-column",
+      "name": "Çift Sütun",
+      "nameEn": "Dual Column",
+      "category": "advanced",
+      "description": "Yan yana iki metin kaynağı",
+      "descriptionEn": "Side-by-side dual text sources",
+      "icon": "albums-outline",
+      "premium": true,
+      "difficulty": "intermediate",
+      "configFields": [
+        {
+          "key": "leftSource",
+          "type": "select",
+          "options": ["original", "translation", "summary", "notes"],
+          "default": "original",
+          "label": "Sol Kaynak",
+          "labelEn": "Left Source"
+        },
+        {
+          "key": "rightSource",
+          "type": "select",
+          "options": ["original", "translation", "summary", "notes"],
+          "default": "translation",
+          "label": "Sağ Kaynak",
+          "labelEn": "Right Source"
+        },
+        {
+          "key": "syncScroll",
+          "type": "toggle",
+          "default": true,
+          "label": "Kaydırmayı Senkronize Et",
+          "labelEn": "Sync Scroll"
+        },
+        {
+          "key": "columnRatio",
+          "type": "slider",
+          "min": 30,
+          "max": 70,
+          "default": 50,
+          "step": 5,
+          "label": "Sütun Oranı (%)",
+          "labelEn": "Column Ratio (%)"
+        }
+      ],
+      "features": ["dual-display", "sync-scroll", "comparison-mode"],
+      "bestFor": "Çeviri veya karşılaştırmalı okuma",
+      "bestForEn": "Translation or comparative reading"
+    },
+    {
+      "id": "speed-ladder",
+      "name": "Hız Merdiveni",
+      "nameEn": "Speed Ladder",
+      "category": "advanced",
+      "description": "Kademeli hız artışı ile zorluğu yükselt",
+      "descriptionEn": "Progressive speed increase for challenge",
+      "icon": "trending-up-outline",
+      "premium": true,
+      "difficulty": "intermediate",
+      "configFields": [
+        {
+          "key": "startWpm",
+          "type": "slider",
+          "min": 100,
+          "max": 500,
+          "default": 200,
+          "step": 10,
+          "label": "Başlangıç Hızı (KPD)",
+          "labelEn": "Start Speed (WPM)"
+        },
+        {
+          "key": "incrementPercent",
+          "type": "slider",
+          "min": 5,
+          "max": 50,
+          "default": 10,
+          "step": 5,
+          "label": "Artış Yüzdesi (%)",
+          "labelEn": "Increment Percent (%)"
+        },
+        {
+          "key": "incrementInterval",
+          "type": "slider",
+          "min": 30,
+          "max": 600,
+          "default": 120,
+          "step": 30,
+          "label": "Artış Aralığı (sn)",
+          "labelEn": "Increment Interval (sec)"
+        },
+        {
+          "key": "maxWpm",
+          "type": "slider",
+          "min": 500,
+          "max": 2000,
+          "default": 800,
+          "step": 50,
+          "label": "Maksimum Hız (KPD)",
+          "labelEn": "Maximum Speed (WPM)"
+        },
+        {
+          "key": "fallbackThreshold",
+          "type": "slider",
+          "min": 0,
+          "max": 100,
+          "default": 30,
+          "step": 5,
+          "label": "Geri Düşme Eşiği (%)",
+          "labelEn": "Fallback Threshold (%)"
+        }
+      ],
+      "features": ["progressive-speed", "auto-adjustment", "challenge-mode"],
+      "bestFor": "Sistematik hız geliştirme",
+      "bestForEn": "Systematic speed improvement"
+    },
+    {
+      "id": "zen-reading",
+      "name": "Zen Okuma",
+      "nameEn": "Zen Reading",
+      "category": "advanced",
+      "description": "Minimalist tasarım, nefes egzersizleri, huzurlu okuma",
+      "descriptionEn": "Minimalist design, breathing exercises, peaceful reading",
+      "icon": "leaf-outline",
+      "premium": true,
+      "difficulty": "beginner",
+      "configFields": [
+        {
+          "key": "breathingDuration",
+          "type": "slider",
+          "min": 30,
+          "max": 300,
+          "default": 60,
+          "step": 10,
+          "label": "Nefes Egzersizi Süresi (sn)",
+          "labelEn": "Breathing Duration (sec)"
+        },
+        {
+          "key": "sentenceTransition",
+          "type": "select",
+          "options": ["fade", "slide", "none"],
+          "default": "fade",
+          "label": "Cümle Geçişi",
+          "labelEn": "Sentence Transition"
+        },
+        {
+          "key": "ambientAnimation",
+          "type": "select",
+          "options": ["none", "particles", "waves", "clouds"],
+          "default": "particles",
+          "label": "Ortam Animasyonu",
+          "labelEn": "Ambient Animation"
+        },
+        {
+          "key": "meditationTimer",
+          "type": "slider",
+          "min": 5,
+          "max": 60,
+          "default": 20,
+          "step": 5,
+          "label": "Meditasyon Zamanlayıcı (dk)",
+          "labelEn": "Meditation Timer (min)"
+        }
+      ],
+      "features": ["breathing-guide", "minimal-ui", "calm-animations"],
+      "bestFor": "Rahatlatıcı, dikkatli okuma",
+      "bestForEn": "Relaxing, mindful reading"
+    }
+  ],
+  "categories": [
+    {
+      "id": "rsvp",
+      "name": "RSVP Modları",
+      "nameEn": "RSVP Modes",
+      "description": "Rapid Serial Visual Presentation teknikleri",
+      "descriptionEn": "Rapid Serial Visual Presentation techniques",
+      "icon": "flash-outline",
+      "order": 1
+    },
+    {
+      "id": "scroll",
+      "name": "Kaydırma Modları",
+      "nameEn": "Scroll Modes",
+      "description": "Geleneksel metin akışı tabanlı okuma",
+      "descriptionEn": "Traditional text flow based reading",
+      "icon": "document-text-outline",
+      "order": 2
+    },
+    {
+      "id": "typography",
+      "name": "Tipografi Modları",
+      "nameEn": "Typography Modes",
+      "description": "Metin formatı ve görsel iyileştirmeler",
+      "descriptionEn": "Text formatting and visual enhancements",
+      "icon": "text-outline",
+      "order": 3
+    },
+    {
+      "id": "eye-training",
+      "name": "Göz Eğitimi",
+      "nameEn": "Eye Training",
+      "description": "Göz hareketleri ve görüş alanı eğitimi",
+      "descriptionEn": "Eye movement and visual span training",
+      "icon": "fitness-outline",
+      "order": 4
+    },
+    {
+      "id": "gamified",
+      "name": "Oyunlaştırılmış",
+      "nameEn": "Gamified",
+      "description": "Motivasyon artırıcı oyun mekanikleri",
+      "descriptionEn": "Motivational game mechanics",
+      "icon": "game-controller-outline",
+      "order": 5
+    },
+    {
+      "id": "accessibility",
+      "name": "Erişilebilirlik",
+      "nameEn": "Accessibility",
+      "description": "Özel ihtiyaçlar için optimize edilmiş",
+      "descriptionEn": "Optimized for special needs",
+      "icon": "accessibility-outline",
+      "order": 6
+    },
+    {
+      "id": "advanced",
+      "name": "Gelişmiş",
+      "nameEn": "Advanced",
+      "description": "İleri düzey ve özelleştirilebilir modlar",
+      "descriptionEn": "Advanced and customizable modes",
+      "icon": "rocket-outline",
+      "order": 7
+    }
+  ],
+  "features": {
+    "orp": {
+      "name": "ORP Vurgulama",
+      "nameEn": "ORP Highlighting",
+      "description": "Optimal Recognition Point vurgulama"
+    },
+    "pacer": {
+      "name": "Hız Kontrolü",
+      "nameEn": "Speed Pacer",
+      "description": "Ayarlanabilir okuma hızı kontrolü"
+    },
+    "punctuation-delay": {
+      "name": "Noktalama Gecikmesi",
+      "nameEn": "Punctuation Delay",
+      "description": "Noktalama işaretlerinde otomatik duraklama"
+    },
+    "semantic-grouping": {
+      "name": "Anlamsal Gruplama",
+      "nameEn": "Semantic Grouping",
+      "description": "Kelimeləri anlamsal olarak grupla"
+    },
+    "fixed-orp": {
+      "name": "Sabit ORP",
+      "nameEn": "Fixed ORP",
+      "description": "Sabit optimal tanıma noktası"
+    },
+    "guide-lines": {
+      "name": "Rehber Çizgiler",
+      "nameEn": "Guide Lines",
+      "description": "Görsel odak rehber çizgileri"
+    },
+    "color-gradient": {
+      "name": "Renk Gradyanı",
+      "nameEn": "Color Gradient",
+      "description": "Metne renk gradyanı uygula"
+    },
+    "ai-speed-adjustment": {
+      "name": "AI Hız Ayarı",
+      "nameEn": "AI Speed Adjustment",
+      "description": "Yapay zeka destekli hız optimizasyonu"
+    },
+    "complexity-analysis": {
+      "name": "Karmaşıklık Analizi",
+      "nameEn": "Complexity Analysis",
+      "description": "Metin karmaşıklığı analizi"
+    },
+    "auto-scroll": {
+      "name": "Otomatik Kaydırma",
+      "nameEn": "Auto Scroll",
+      "description": "Otomatik metin kaydırma"
+    },
+    "text-to-speech": {
+      "name": "Sesli Okuma",
+      "nameEn": "Text-to-Speech",
+      "description": "Metinden sese dönüştürme"
+    },
+    "pomodoro-timer": {
+      "name": "Pomodoro Zamanlayıcı",
+      "nameEn": "Pomodoro Timer",
+      "description": "Pomodoro tekniği zamanlayıcısı"
+    },
+    "voice-commands": {
+      "name": "Sesli Komutlar",
+      "nameEn": "Voice Commands",
+      "description": "Sesli kontrol komutları"
+    }
+  },
+  "difficultyLevels": {
+    "beginner": {
+      "name": "Başlangıç",
+      "nameEn": "Beginner",
+      "color": "#4CAF50"
+    },
+    "intermediate": {
+      "name": "Orta",
+      "nameEn": "Intermediate",
+      "color": "#FF9800"
+    },
+    "advanced": {
+      "name": "İleri",
+      "nameEn": "Advanced",
+      "color": "#F44336"
+    }
+  }
+}

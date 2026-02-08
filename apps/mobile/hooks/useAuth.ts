@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../stores/auth-store';
 
 export function useAuth() {
-  const { setSession, setLoading, session, user, isLoading, isAuthenticated, isGuest } =
+  const { setSession, setLoading, session, user, isLoading, isAuthenticated, isGuest, passwordRecoveryPending } =
     useAuthStore();
 
   useEffect(() => {
@@ -20,5 +20,5 @@ export function useAuth() {
     return () => subscription.unsubscribe();
   }, [setSession]);
 
-  return { session, user, isLoading, isAuthenticated, isGuest };
+  return { session, user, isLoading, isAuthenticated, isGuest, passwordRecoveryPending };
 }

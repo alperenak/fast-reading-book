@@ -38,3 +38,5 @@ yarn-error.log*
 
 # misc
 *.tsbuildinfo
+.playwright-mcp
+.ralph-tui

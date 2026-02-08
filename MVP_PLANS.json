@@ -287,7 +287,7 @@
       "phase": 1,
       "title": "Implement Email/Password Authentication",
       "description": "E-posta ve sifre ile kayit olma, giris yapma ve sifremi unuttum akislarini Supabase Auth kullanarak implemente et. Her ekran icin form dogrulama (email format, sifre minimum 8 karakter, sifre tekrar esleme), yukleme durumlari, hata mesajlari (Turkce) ve basarili islem sonrasi yonlendirme ekle. Zustand ile auth state yonetimini kur.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/app/(auth)/login.tsx",
         "apps/mobile/app/(auth)/register.tsx",
@@ -342,7 +342,7 @@
       "phase": 1,
       "title": "Implement Google OAuth Login",
       "description": "Google hesabi ile oturum acma ozelligini Supabase Auth ve Expo AuthSession entegrasyonu ile implemente et. OAuth callback URL yapilandirmasi, Google Cloud Console ayarlari ve login ekranina 'Google ile Giris Yap' butonu ekle.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/auth/google.ts",
         "apps/mobile/app/(auth)/login.tsx",
@@ -383,7 +383,7 @@
       "phase": 1,
       "title": "Implement Apple Sign In",
       "description": "Apple hesabi ile oturum acma ozelligini Supabase Auth ve expo-apple-authentication kutuphanesi ile implemente et. iOS cihazlarda Apple Sign In butonunu goster, credential'lari Supabase'e gonder ve oturum olustur.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/auth/apple.ts",
         "apps/mobile/app/(auth)/login.tsx",
@@ -426,7 +426,7 @@
       "phase": 1,
       "title": "Implement Guest Mode",
       "description": "Supabase anonymous auth kullanarak misafir modu implement et. Misafir kullanicilar sinirli ozelliklere erisebilmeli (yalnizca public kitaplari okuyabilme, ilerleme kaydedilmez). Belirli aksiyonlarda kayit olma tesvik promptu goster.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/auth/guest.ts",
         "apps/mobile/stores/auth-store.ts",
@@ -468,7 +468,7 @@
       "phase": 1,
       "title": "Profile Management Screen",
       "description": "Kullanici profil yonetimi ekranini olustur. Profil fotografi, gorunen ad, gunluk okuma hedefi ve temel WPM degerlerini goruntuleme ve duzenleme. Ilk authentication sonrasinda profil olusturma trigger'i ile otomatik profil kaydi sagla.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/app/(tabs)/profile.tsx",
         "apps/mobile/components/profile/ProfileForm.tsx",
@@ -511,7 +511,7 @@
       "phase": 1,
       "title": "Build Turkish Tokenizer",
       "description": "Turkce dile ozgu metin tokenizasyon motoru olustur. Kisaltmalari (Dr., Prof., vb., vs.), apostrof ile baglanan ekleri (Turkiye'nin, Istanbul'da), sayi formatlarini (1.500, 3,14, %50), noktalama isaretlerini ve paragraf sinirlarini dogru sekilde isleyerek RSVP motoru icin token dizisi uret.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/rsvp/tokenizer.ts",
         "packages/shared/src/types/rsvp.ts",
@@ -557,7 +557,7 @@
       "phase": 1,
       "title": "Implement ORP Calculation",
       "description": "Optimal Recognition Point (ORP) hesaplama algoritmasini implement et. Kelimenin uzunluguna gore gozun dogal odak noktasini belirle: 1 harf -> pozisyon 1, 2-5 harf -> pozisyon 2, 6-9 harf -> pozisyon 3, 10-13 harf -> pozisyon 4, 14+ harf -> pozisyon 5.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/rsvp/orp.ts"
       ],
@@ -598,7 +598,7 @@
       "phase": 1,
       "title": "Build Pacer - Timing & Punctuation Delays",
       "description": "RSVP motoru icin zamanlama hesaplama modulunu (Pacer) olustur. Her token'in ekranda kalma suresini hesapla: temel aralik = 60000 / WPM, noktalama carpanlari (virgul 1.25x, nokta 1.50x, paragraf 2.00x), uzun kelimeler icin ek sure.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/rsvp/pacer.ts",
         "packages/shared/src/constants/rsvp-defaults.ts"
@@ -645,7 +645,7 @@
       "phase": 1,
       "title": "Build Core RSVP Engine",
       "description": "Ana RSVP motorunu olustur: play/pause/forward/backward kontrolleri, monotonic clock ve requestAnimationFrame tabanli zamanlayici, pozisyon takibi, oturum durum yonetimi. Motor tokenizer ve pacer modullerini birlestirerek metin akisini yonetir. Zustand store ile React entegrasyonu ve useRSVP hook'u sagla.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/rsvp/engine.ts",
         "apps/mobile/hooks/useRSVP.ts",
@@ -703,7 +703,7 @@
       "phase": 1,
       "title": "RSVP Reader - Word Display with ORP Highlighting",
       "description": "RSVP okuyucunun ana bileseni olan kelime gosterim ekranini olustur. Buyuk ve merkezi kelime gosterimi, ORP karakterinin yapilandirilabilir renkte vurgulanmasi, Reanimated 3 ile yumusak gecis animasyonlari. Kelime gosteriminde sol taraf (ORP oncesi), ORP karakteri (vurgulu) ve sag taraf (ORP sonrasi) olarak uc bolum halinde hizalama.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/components/rsvp/WordDisplay.tsx",
         "apps/mobile/components/rsvp/RSVPPlayer.tsx"
@@ -750,7 +750,7 @@
       "phase": 1,
       "title": "RSVP Reader - Playback Controls",
       "description": "RSVP okuyucu icin oynatma kontrol bilesenlerini ve jest (gesture) destegini olustur. Play/Pause butonu, geri sarma (1 cumle, 5 kelime), ileri atlama, jest destegi (merkeze dokunma: play/pause, sola kaydirma: geri, saga kaydirma: ileri, cift dokunma: tam ekran). Reader ekranini kontroller ve WordDisplay ile entegre et.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/components/rsvp/RSVPControls.tsx",
         "apps/mobile/app/reader/[id].tsx"
@@ -808,7 +808,7 @@
       "phase": 1,
       "title": "RSVP Reader - Speed Slider",
       "description": "RSVP okuyucu icin WPM hiz ayar kaydiricisiniolustur. 150-1200 WPM araliginda ayarlanabilir slider, anlik hiz degisikligi, mevcut WPM degeri gosterimi, uzun basma ile overlay gorunumu.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/components/rsvp/SpeedSlider.tsx"
       ],
@@ -852,7 +852,7 @@
       "phase": 1,
       "title": "RSVP Reader - Progress Bar",
       "description": "RSVP okuyucu icin ilerleme cubugu bilesenini olustur. Mevcut pozisyon/toplam token sayisi gosterimi, yuzdelik ilerleme, bolum bilgisi, tahmini kalan sure. Dokunarak pozisyon atlama (scrubbing) destegi.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/components/rsvp/ProgressBar.tsx"
       ],
@@ -957,7 +957,7 @@
       "phase": 2,
       "title": "Create Calibration Test Passages",
       "description": "Kalibrasyon testi icin yaklasik 200 kelimelik Turkce okuma parcalari olustur. Uc zorluk seviyesi (kolay, orta, zor) icin birer parca hazirla. Her parca icin 3 anlama sorusu (coktan secmeli) ve puanlama mantigini tanimla. Parcalar genel kultur, bilim ve edebiyat alanlarindan secilmeli.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/calibration/test-passages.ts",
         "packages/shared/src/types/calibration.ts"
@@ -1005,7 +1005,7 @@
       "phase": 2,
       "title": "Implement WPM Calculator & Recommendation Engine",
       "description": "Kalibrasyon testinden elde edilen zamanli okuma verisini kullanarak WPM hesaplama ve baslangic WPM onerme motorunu implement et. Okuma suresi ve kelime sayisindan ham WPM hesapla, anlama puanini faktor olarak dahil et ve kullaniciya onerilen baslangic WPM degerini dondur.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/calibration/calculator.ts"
       ],
@@ -1050,7 +1050,7 @@
       "phase": 2,
       "title": "Build Calibration Screen UI",
       "description": "Kalibrasyon ekraninin kullanici arayuzunu olustur. Adim adim akis: zorluk secimi -> parca gosterimi ve zamanlama -> anlama quizi -> sonuc ve onerilen WPM gosterimi -> Supabase'e kaydetme. Temiz ve motive edici tasarim, ilerleme gostergesi ve animasyonlar.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/app/calibration.tsx",
         "apps/mobile/hooks/useCalibration.ts",
@@ -1110,7 +1110,7 @@
       "phase": 2,
       "title": "Setup Supabase Storage for Catalog Content",
       "description": "Supabase Storage'da kitap icerik dosyalari ve kapak gorselleri icin depolama bucket'larini olustur. Erisim politikalarini tanimla: kapak gorselleri herkese acik, kitap icerikleri yalnizca authenticate olmus kullanicilara acik. Kullanici yuklemeleri icin ayri bucket politikalari.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "supabase/migrations/003_storage_buckets.sql"
       ],
@@ -1154,7 +1154,7 @@
       "phase": 2,
       "title": "Seed Catalog with Initial Content",
       "description": "Uygulama kataloguna baslangic icerigi ekle: 5 okuma alistirmasi (kisa), 3 kamu mali edebi eser ve 2 kisisel gelisim parcasi. Her kitap icin metadata (yazar, zorluk, kelime sayisi, kategori) ve bolum iceriklerini hazirla. Kategorileri seed et.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "supabase/migrations/004_seed_catalog.sql",
         "supabase/seed-content/"
@@ -1202,7 +1202,7 @@
       "phase": 2,
       "title": "Build Library Screen - Catalog Tab",
       "description": "Kutuphane ekraninin katalog sekmesini olustur. Grid/list gorunumunde katalog kitaplari, her kitap icin kapak, baslik, yazar, zorluk badge'i, kelime sayisi ve okuma ilerlemesi gosteren kitap kartlari. Supabase'den kitap verilerini cekme, sayfalama ve yenileme destegi.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/app/(tabs)/library.tsx",
         "apps/mobile/components/library/BookCard.tsx",
@@ -1255,7 +1255,7 @@
       "phase": 2,
       "title": "Build Library Screen - User Uploads Tab",
       "description": "Kutuphane ekraninin 'Yuklemelerim' sekmesini olustur. Kullanicinin yukledigi dosyalari listele, yukleme durumunu goster, her dosya icin okuma ilerlemesini goster. Bos durum ve dosya yukleme sayfasina yonlendirme butonu.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/components/library/UserUploadsList.tsx",
         "apps/mobile/components/library/UploadCard.tsx"
@@ -1298,7 +1298,7 @@
       "phase": 2,
       "title": "Build Book Detail Screen & Chapter Selection",
       "description": "Kitap detay sayfasini olustur: kapak gorseli, aciklama, metadata (yazar, zorluk, kelime sayisi, kategori, tahmini okuma suresi), bolum listesi, okumaya basla/devam et butonu, kutuphaneye ekle butonu.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/app/book/[id].tsx",
         "apps/mobile/components/library/BookDetail.tsx",
@@ -1349,7 +1349,7 @@
       "phase": 2,
       "title": "Implement Category Filter & Search",
       "description": "Kutuphane ekranina kategori filtreleme ve metin arama ozelligi ekle. Kategori chip/tab'lari (Egitim, Kisisel Gelisim, Edebiyat, vb.), baslik/yazar uzerinde metin arama ve zorluk seviyesi filtresi. Filtrelerin kombinasyonu desteklenmeli.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/components/library/CategoryFilter.tsx",
         "apps/mobile/components/library/SearchBar.tsx"
@@ -1397,7 +1397,7 @@
       "phase": 3,
       "title": "Implement PDF Parser (On-Device)",
       "description": "Cihaz uzerinde PDF metin cikarma islemini implemente et. react-native-pdf-lib veya pdf.js (WASM) kullanarak PDF dosyalarindan text layer'i parse et. Cok sayfalik dokumanlari destekle. Dosya hicbir zaman sunucuya gonderilmemeli, tamamen yerel islem olmali.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/parser/pdf-parser.ts",
         "apps/mobile/package.json"
@@ -1442,7 +1442,7 @@
       "phase": 3,
       "title": "Implement TXT Parser",
       "description": "Duz metin dosyalarini okuma ve parse etme islemini implemente et. UTF-8 ve Windows-1254 (Turkce) karakter kodlamalarini otomatik tespit et. Paragraf ayirma, bos satirlari temizleme ve kelime sayimi fonksiyonlarini ekle.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/parser/txt-parser.ts"
       ],
@@ -1479,7 +1479,7 @@
       "phase": 3,
       "title": "Implement EPUB Parser",
       "description": "DRM'siz EPUB dosyalarini parse etme islemini implemente et. EPUB arsivinden bolum cikarma, HTML-to-text donusumu, metadata okuma ve bolum listesi olusturma fonksiyonlarini ekle.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/parser/epub-parser.ts",
         "apps/mobile/package.json"
@@ -1521,7 +1521,7 @@
       "phase": 3,
       "title": "Build Layout Cleaner",
       "description": "Parse edilen dokumanlardan duzen temizleme islemlerini gerceklestiren modul. Satir sonu tirelerini birlestirme, cift sutun algilama, baslik/altbilgi/sayfa numarasi temizligi, gereksiz bosluk normalizasyonu ve OCR artifaktlarini temizleme.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/parser/cleaner.ts"
       ],
@@ -1562,7 +1562,7 @@
       "phase": 3,
       "title": "Enhanced Turkish Tokenization Rules",
       "description": "Turkce dil kurallarina ozel gelismis tokenizasyon kurallarini implemente et. Kisaltma sozlugu (Dr., Prof., vb., bkz., vs.), kesme isareti yonetimi (Turkiye'de, Ali'nin), sayi formatlari (1.500, 3,14) ve uzun kelime tespiti (>12 karakter).",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/utils/turkish-tokenizer.ts",
         "apps/mobile/lib/rsvp/tokenizer.ts"
@@ -1604,7 +1604,7 @@
       "phase": 3,
       "title": "Build File Upload Screen",
       "description": "Dosya yukleme ekranini olustur. Dokuman secici (PDF/TXT/EPUB), dosya boyutu dogrulama, parse ilerleme gostergesi, hata yonetimi ve kullanici geri bildirimi, basarili parse sonrasi yerel kutuphaneye kaydetme.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/app/upload.tsx",
         "apps/mobile/components/upload/FilePickerButton.tsx",
@@ -1653,7 +1653,7 @@
       "phase": 3,
       "title": "Implement Chapter Detection from Parsed Documents",
       "description": "Parse edilen metinlerden otomatik bolum/baslik tespiti. Baslik kaliplari, numaralandirma, buyuk bosluklar ile bolum sinirlarini tespit et. Manuel bolum ayirma secenegi sun.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/parser/chapter-detector.ts"
       ],
@@ -1689,7 +1689,7 @@
       "phase": 4,
       "title": "Implement Reading Session Recording",
       "description": "Okuma oturumlarini kaydetme sistemini implemente et. Baslangic/bitis pozisyonu, ortalama/maksimum WPM, sure, okunan kelime sayisi, geri sarma sayisi ve duraklatma sayisini kaydet. Supabase reading_sessions tablosuna kaydet, user_books ilerlemesini guncelle.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/hooks/useReadingSession.ts",
         "apps/mobile/stores/reader-store.ts",
@@ -1736,7 +1736,7 @@
       "phase": 4,
       "title": "Build Quiz System with Pre-made Questions",
       "description": "Katalog icerikleri icin hazir sorularla quiz sistemini implemente et. Quiz motoru: sorulari yukle, coktan secmeli (3-5 soru), puanlama, sonuclari Supabase'e kaydetme.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/quiz/quiz-engine.ts",
         "apps/mobile/hooks/useQuiz.ts",
@@ -1778,7 +1778,7 @@
       "phase": 4,
       "title": "Build Quiz UI Components",
       "description": "Quiz arayuz bilesenlerini olustur: soru karti, secenek secimi, gorsel geri bildirim, sonuc ekrani, puan/anlama analizi, tekrar deneme secenegi.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/app/quiz/[id].tsx",
         "apps/mobile/components/quiz/QuizCard.tsx",
@@ -1818,7 +1818,7 @@
       "phase": 4,
       "title": "Build Statistics Screen - Weekly Reading Chart",
       "description": "Haftalik okuma istatistikleri grafiklerini olustur. Son 7 gun icin gunluk okunan kelime sayisini bar chart ile goster, haftalik ozet ve onceki haftayla karsilastirma.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/app/(tabs)/stats.tsx",
         "apps/mobile/components/stats/ReadingChart.tsx",
@@ -1858,7 +1858,7 @@
       "phase": 4,
       "title": "Build Statistics Screen - WPM Trend",
       "description": "WPM ilerleme trend grafiklerini olustur. Zaman icinde WPM degisimini cizgi grafik ile goster, kisisel en iyi deger, kalibrasyon baseline ile karsilastirma.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/components/stats/WPMTrend.tsx"
       ],
@@ -1892,7 +1892,7 @@
       "phase": 4,
       "title": "Build Statistics Screen - Comprehension Trend",
       "description": "Anlama puani trend grafiklerini olustur. Quiz puanlarinin zaman icindeki degisimi, ortalama anlama yuzdesi, WPM degisimiyle korelasyon.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/components/stats/ComprehensionTrend.tsx"
       ],
@@ -1924,7 +1924,7 @@
       "phase": 4,
       "title": "Implement Streak Tracking",
       "description": "Gunluk okuma serisi (streak) takip sistemini implemente et. Oturum tamamlandiginda otomatik guncelleme, seri kirılma tespiti, en uzun seri kaydi.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/streak-tracker.ts",
         "apps/mobile/hooks/useStreak.ts",
@@ -1964,7 +1964,7 @@
       "phase": 4,
       "title": "Build Home Screen",
       "description": "Ana sayfa ekranini olustur: gunluk ilerleme cubugu (hedef vs gerceklesen), streak gosterimi, 'Okumaya Devam Et' karti, gunluk onerilen icerik, hizli erisim butonlari (PDF yukle, katalogu goz at).",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/app/(tabs)/index.tsx",
         "apps/mobile/components/home/DailyProgress.tsx",
@@ -2010,7 +2010,7 @@
       "phase": 4,
       "title": "Build Settings - Theme Selection",
       "description": "Acik / Koyu / AMOLED Siyah tema destegi. Sistem tema tespiti, kalici tercih, gercek zamanli onizleme.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/app/(tabs)/profile.tsx",
         "apps/mobile/components/settings/ThemeSelector.tsx",
@@ -2048,7 +2048,7 @@
       "phase": 4,
       "title": "Build Settings - Font Family & Size",
       "description": "Yazi tipi ailesi ve boyutu secimi. Font secimi (system, serif, sans-serif, monospace), boyut slider (16-64px), canli onizleme.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/components/settings/FontSettings.tsx"
       ],
@@ -2080,7 +2080,7 @@
       "phase": 4,
       "title": "Build Settings - RSVP Parameters",
       "description": "RSVP motor parametreleri ayar ekrani. ORP vurgu renk secici, noktalama gecikme carpanlari, uzun kelime esigi ve ek suresi, varsayilanlara sifirla.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/components/settings/RSVPSettings.tsx"
       ],
@@ -2114,7 +2114,7 @@
       "phase": 4,
       "title": "Build Settings - Notification Preferences",
       "description": "Bildirim tercihleri ayar ekrani. Bildirimleri ac/kapat toggle, gunluk hatirlatma saat secici, streak uyari toggle, Supabase user_settings ile senkronizasyon.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/components/settings/NotificationSettings.tsx"
       ],
@@ -2147,7 +2147,7 @@
       "phase": 5,
       "title": "Integrate RevenueCat for In-App Purchases",
       "description": "RevenueCat SDK entegrasyonu. Urun yapilandirmasi (aylik 49.99 TL, yillik 349.99 TL, omur boyu 999.99 TL), satin alma akisi, satin alimlari geri yukleme, abonelik durumu takibi.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/purchases/revenue-cat.ts",
         "apps/mobile/hooks/usePurchases.ts",
@@ -2189,7 +2189,7 @@
       "phase": 5,
       "title": "Implement Freemium Limit Mechanism",
       "description": "Ucretsiz kullanicilar icin gunluk 1000 kelime limiti. Gunluk kelime sayaci, limit asildiginda UI, Pro ozellikleri kilitleme (PDF yukleme, tum katalog, gelismis istatistik, temalar, quiz).",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/purchases/freemium-gate.ts",
         "apps/mobile/hooks/useFreemiumLimit.ts",
@@ -2228,7 +2228,7 @@
       "phase": 5,
       "title": "Build Paywall Screen",
       "description": "Paywall ekrani: Ozellik karsilastirma tablosu (Free vs Pro), fiyatlandirma kartlari, satin alma butonlari, geri yukleme linki.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/app/paywall.tsx",
         "apps/mobile/components/monetization/PaywallScreen.tsx",
@@ -2265,7 +2265,7 @@
       "phase": 5,
       "title": "Build Onboarding Flow",
       "description": "Ilk kullanim onboarding akisi: 3 hosgeldiniz slayt (deger onerisi), auth secimi, kalibrasyon yonlendirmesi, gunluk hedef secimi, gecisler.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/app/onboarding.tsx",
         "apps/mobile/components/onboarding/WelcomeSlide.tsx",
@@ -2308,7 +2308,7 @@
       "phase": 5,
       "title": "Implement Push Notifications",
       "description": "Expo Notifications ile push bildirim sistemi. Gunluk okuma hatirlatmalari, streak kirilma uyarilari, izin isteme akisi.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/lib/notifications/notification-service.ts",
         "apps/mobile/hooks/useNotifications.ts",
@@ -2346,7 +2346,7 @@
       "phase": 5,
       "title": "Prepare App Store Submission",
       "description": "App Store ve Google Play icin yayin hazirligi. Ekran goruntuleri, aciklama metni (TR/EN), anahtar kelimeler, gizlilik politikasi URL, uygulama ikonu, splash screen.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/assets/icon.png",
         "apps/mobile/assets/splash.png",
@@ -2383,7 +2383,7 @@
       "phase": 5,
       "title": "Configure EAS Build & OTA Updates",
       "description": "EAS Build profilleri (development, preview, production), EAS Update ile OTA guncellemeler, ortam degiskenleri, imza sertifikalari yapilandirmasi.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/mobile/eas.json",
         "apps/mobile/app.json",
@@ -2420,7 +2420,7 @@
       "phase": 5,
       "title": "Build Landing Page - Hero Section",
       "description": "Landing page hero bolumu: uygulama mockup animasyonu, ana baslik ('Hizli Oku, Daha Fazla Anla'), alt baslik, app store indirme butonlari, arka plan gradient/animasyon.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/landing/app/page.tsx",
         "apps/landing/app/layout.tsx",
@@ -2459,7 +2459,7 @@
       "phase": 5,
       "title": "Build Landing Page - Features Section",
       "description": "Landing page ozellikler bolumu: RSVP motoru, PDF yukleme, hiz kalibrasyonu, anlama takibi, istatistikler, temalar icin ozellik kartlari.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/landing/components/Features.tsx",
         "apps/landing/components/FeatureCard.tsx"
@@ -2496,7 +2496,7 @@
       "phase": 5,
       "title": "Build Landing Page - Pricing Section",
       "description": "Landing page fiyatlandirma bolumu: 3 katmanli fiyat kartlari (Ucretsiz/Pro Aylik/Pro Yillik/Omur Boyu), ozellik karsilastirma, onerilen plan vurgulama.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/landing/components/Pricing.tsx",
         "apps/landing/components/PricingCard.tsx"
@@ -2531,7 +2531,7 @@
       "phase": 5,
       "title": "Build Landing Page - App Store Links & Download CTA",
       "description": "App Store ve Google Play badge'leri, QR kod ile indirme, scroll sirasinda gorunen sticky CTA bar.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/landing/components/DownloadCTA.tsx",
         "apps/landing/components/StickyCTA.tsx"
@@ -2562,7 +2562,7 @@
       "phase": 5,
       "title": "Build Landing Page - Footer & Legal Pages",
       "description": "Footer: linkler, sosyal medya, copyright. Yasal sayfalar: Gizlilik Politikasi (KVKK uyumlu), Kullanim Kosullari, Cerez Politikasi.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/landing/components/Footer.tsx",
         "apps/landing/app/privacy/page.tsx",
@@ -2596,7 +2596,7 @@
       "phase": 5,
       "title": "Landing Page - SEO & Meta Tags",
       "description": "Next.js metadata API ile SEO optimizasyonu. Open Graph, Twitter cards, structured data (JSON-LD), sitemap.xml, robots.txt.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/landing/app/layout.tsx",
         "apps/landing/app/sitemap.ts",
@@ -2632,7 +2632,7 @@
       "phase": 5,
       "title": "Landing Page - Responsive Design & Performance",
       "description": "Tam responsive layout (mobile/tablet/desktop), performans optimizasyonu (gorsel optimizasyonu, lazy loading), Lighthouse skoru >90.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/landing/app/globals.css",
         "apps/landing/tailwind.config.ts"
@@ -2671,7 +2671,7 @@
       "phase": 5,
       "title": "Landing Page - Analytics Integration",
       "description": "Google Analytics 4, heatmap araci (Clarity/Hotjar), store tiklama donusum takibi, ozel eventler.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/landing/lib/analytics.ts",
         "apps/landing/components/AnalyticsProvider.tsx",
@@ -2706,7 +2706,7 @@
       "phase": 5,
       "title": "Landing Page - Email Waitlist/Newsletter Signup",
       "description": "Email yakalama formu, Supabase edge function ile email kaydetme, basari/hata durumlari, KVKK onay checkbox.",
-      "passes": false,
+      "passes": true,
       "files_to_modify": [
         "apps/landing/components/NewsletterSignup.tsx",
         "supabase/functions/collect-email/index.ts",

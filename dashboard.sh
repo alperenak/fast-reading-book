@@ -9,217 +9,228 @@ ACTIVITY_FILE="$PROJECT_DIR/activity.json"
 MVP_FILE="$PROJECT_DIR/MVP_PLANS.json"
 
 # Colors
-RESET="\033[0m"
-BOLD="\033[1m"
-DIM="\033[2m"
+R="\033[0m"
+B="\033[1m"
+D="\033[2m"
 RED="\033[31m"
-GREEN="\033[32m"
-YELLOW="\033[33m"
-BLUE="\033[34m"
-MAGENTA="\033[35m"
-CYAN="\033[36m"
-WHITE="\033[37m"
-BG_GREEN="\033[42m"
-BG_GRAY="\033[100m"
-BG_BLUE="\033[44m"
-BG_YELLOW="\033[43m"
-BG_RED="\033[41m"
+GRN="\033[32m"
+YEL="\033[33m"
+BLU="\033[34m"
+CYN="\033[36m"
+WHT="\033[37m"
+BGGRN="\033[42m"
+BGGRY="\033[100m"
+BGYEL="\033[43m"
+BGRED="\033[41m"
 
-check_jq() {
-    if ! command -v jq &> /dev/null; then
-        echo "jq is required. Install with: brew install jq"
-        exit 1
-    fi
+if ! command -v jq &>/dev/null; then
+    echo "jq is required. Install with: brew install jq"
+    exit 1
+fi
+
+# Pre-cache: build all data as a single jq call to minimize disk reads
+build_data() {
+    MVP_DATA=$(jq -r '
+        def phase_stats(p): [.tasks[] | select(.phase == p)] | {total: length, done: [.[] | select(.passes == true)] | length};
+        {
+            total: .total_tasks,
+            passed: ([.tasks[] | select(.passes == true)] | length),
+            p1: phase_stats(1), p2: phase_stats(2), p3: phase_stats(3), p4: phase_stats(4), p5: phase_stats(5),
+            upcoming: ([.tasks[] | select(.passes == false)] | .[0:5] | [.[] | "\(.id)|\(.title)|\(.priority)"]),
+            completed_titles: ([.tasks[] | select(.passes == true)] | [.[] | "\(.id)|\(.title)"])
+        }
+    ' "$MVP_FILE" 2>/dev/null)
+
+    ACT_DATA=$(jq -r '{
+        current_task: (.current_task // "N/A"),
+        current_title: (.current_task_title // "N/A"),
+        status: (.status // "unknown"),
+        iteration: (.iteration // 0),
+        completed: (.completed_tasks // []),
+        log: ((.log // []) | .[-5:] | [.[] | "\(.timestamp[11:16])|\(.action)"])
+    }' "$ACTIVITY_FILE" 2>/dev/null)
 }
 
-draw_progress_bar() {
-    local percent=$1
-    local width=$2
-    local label=$3
-    local color=$4
-    local filled=$(( percent * width / 100 ))
-    local empty=$(( width - filled ))
-
-    printf "  ${DIM}%s${RESET} " "$label"
-    printf "${color}"
+bar() {
+    local pct=$1 w=$2 color=$3 i
+    local filled=$(( pct * w / 100 ))
+    local empty=$(( w - filled ))
+    printf "%b" "$color"
     for ((i=0; i<filled; i++)); do printf "█"; done
-    printf "${DIM}"
+    printf "%b" "$D"
     for ((i=0; i<empty; i++)); do printf "░"; done
-    printf "${RESET}"
-    printf " ${BOLD}%3d%%${RESET}" "$percent"
+    printf "%b" "$R"
 }
 
-draw_mini_bar() {
-    local done=$1
-    local total=$2
-    local width=$3
-    local color=$4
-    local percent=0
-    if [ "$total" -gt 0 ]; then
-        percent=$(( done * 100 / total ))
-    fi
-    local filled=$(( percent * width / 100 ))
-    local empty=$(( width - filled ))
-
-    printf "${color}"
-    for ((i=0; i<filled; i++)); do printf "█"; done
-    printf "${DIM}"
-    for ((i=0; i<empty; i++)); do printf "░"; done
-    printf "${RESET} ${BOLD}%d${RESET}/${DIM}%d${RESET}" "$done" "$total"
+pad_line() {
+    # Print line then pad to terminal width to overwrite old content
+    local content="$1"
+    printf "%b" "$content"
+    printf "\033[K\n"
 }
 
 render() {
-    clear
-
     local cols=$(tput cols 2>/dev/null || echo 80)
-    local bar_width=$(( cols - 30 ))
-    if [ "$bar_width" -gt 60 ]; then bar_width=60; fi
-    if [ "$bar_width" -lt 20 ]; then bar_width=20; fi
+    local bw=$(( cols - 30 ))
+    (( bw > 60 )) && bw=60
+    (( bw < 20 )) && bw=20
+    local mbw=$(( bw - 10 ))
+    (( mbw < 10 )) && mbw=10
 
-    # ── Header ──
-    printf "\n"
-    printf "  ${BOLD}${CYAN}  ⚡ F A S T R E A D${RESET}  ${DIM}MVP Dashboard${RESET}\n"
-    printf "  ${DIM}$(printf '─%.0s' $(seq 1 $(( cols - 4 ))))${RESET}\n"
+    local sep=""
+    for ((s=0; s<cols-4; s++)); do sep="${sep}─"; done
 
-    # ── MVP Completion ──
-    local total_tasks=$(jq '.total_tasks' "$MVP_FILE" 2>/dev/null)
-    local passed_tasks=$(jq '[.tasks[] | select(.passes == true)] | length' "$MVP_FILE" 2>/dev/null)
+    build_data
+
+    local total=$(echo "$MVP_DATA" | jq -r '.total')
+    local passed=$(echo "$MVP_DATA" | jq -r '.passed')
     local overall_pct=0
-    if [ "$total_tasks" -gt 0 ]; then
-        overall_pct=$(( passed_tasks * 100 / total_tasks ))
-    fi
+    (( total > 0 )) && overall_pct=$(( passed * 100 / total ))
 
-    printf "\n"
-    printf "  ${BOLD}${WHITE} MVP PROGRESS ${RESET}  ${GREEN}${passed_tasks}${RESET}${DIM} of ${RESET}${WHITE}${total_tasks}${RESET}${DIM} tasks complete${RESET}\n"
-    printf "\n"
+    local bar_color="$GRN"
+    (( overall_pct < 25 )) && bar_color="$RED"
+    (( overall_pct >= 25 && overall_pct < 50 )) && bar_color="$YEL"
+    (( overall_pct >= 50 && overall_pct < 75 )) && bar_color="$CYN"
+
+    # Move cursor to top-left, don't clear
+    printf "\033[H"
+
+    pad_line ""
+    pad_line "  ${B}${CYN}  ⚡ F A S T R E A D${R}  ${D}MVP Dashboard${R}"
+    pad_line "  ${D}${sep}${R}"
+    pad_line ""
+    pad_line "  ${B}${WHT} MVP PROGRESS ${R}  ${GRN}${passed}${R}${D} of ${R}${WHT}${total}${R}${D} tasks complete${R}"
+    pad_line ""
 
     # Overall bar
-    local bar_color="${GREEN}"
-    if [ "$overall_pct" -lt 25 ]; then bar_color="${RED}";
-    elif [ "$overall_pct" -lt 50 ]; then bar_color="${YELLOW}";
-    elif [ "$overall_pct" -lt 75 ]; then bar_color="${CYAN}"; fi
+    printf "  ${D}OVERALL  ${R}"
+    bar "$overall_pct" "$bw" "$bar_color"
+    printf " ${B}%3d%%${R}" "$overall_pct"
+    printf "\033[K\n"
 
-    draw_progress_bar "$overall_pct" "$bar_width" "OVERALL " "$bar_color"
-    printf "\n\n"
-
-    # ── Phase Breakdown ──
-    printf "  ${DIM}$(printf '─%.0s' $(seq 1 $(( cols - 4 ))))${RESET}\n"
-    printf "  ${BOLD}${WHITE} PHASES ${RESET}\n\n"
+    pad_line ""
+    pad_line "  ${D}${sep}${R}"
+    pad_line "  ${B}${WHT} PHASES ${R}"
+    pad_line ""
 
     local phase_names=("" "Cekirdek (Core)" "Icerik ve Kalibrasyon" "PDF ve Dosya Destegi" "Olcum ve Kisisellestirme" "Monetizasyon ve Yayin")
     local phase_icons=("" "🏗" "📐" "📄" "📊" "💰")
-    local mini_bar_w=$(( bar_width - 10 ))
-    if [ "$mini_bar_w" -lt 10 ]; then mini_bar_w=10; fi
 
     for phase in 1 2 3 4 5; do
-        local phase_total=$(jq "[.tasks[] | select(.phase == $phase)] | length" "$MVP_FILE" 2>/dev/null)
-        local phase_done=$(jq "[.tasks[] | select(.phase == $phase and .passes == true)] | length" "$MVP_FILE" 2>/dev/null)
-        local phase_pct=0
-        if [ "$phase_total" -gt 0 ]; then
-            phase_pct=$(( phase_done * 100 / phase_total ))
-        fi
+        local pt=$(echo "$MVP_DATA" | jq -r ".p${phase}.total")
+        local pd=$(echo "$MVP_DATA" | jq -r ".p${phase}.done")
+        local pp=0
+        (( pt > 0 )) && pp=$(( pd * 100 / pt ))
 
-        local pc="${DIM}"
-        if [ "$phase_pct" -eq 100 ]; then pc="${GREEN}";
-        elif [ "$phase_pct" -gt 0 ]; then pc="${YELLOW}"; fi
+        local pc="$D"
+        (( pp == 100 )) && pc="$GRN"
+        (( pp > 0 && pp < 100 )) && pc="$YEL"
 
-        printf "  ${phase_icons[$phase]}  ${BOLD}Phase %d${RESET} ${DIM}%-30s${RESET} " "$phase" "${phase_names[$phase]}"
-        draw_mini_bar "$phase_done" "$phase_total" "$mini_bar_w" "$pc"
+        local icon="${phase_icons[$phase]}"
+        local suffix="  ${D}○${R}"
+        (( pp == 100 )) && suffix="  ${GRN}✓${R}"
+        (( pp > 0 && pp < 100 )) && suffix="  ${YEL}◉${R}"
 
-        if [ "$phase_pct" -eq 100 ]; then
-            printf "  ${GREEN}✓${RESET}"
-        elif [ "$phase_pct" -gt 0 ]; then
-            printf "  ${YELLOW}◉${RESET}"
-        else
-            printf "  ${DIM}○${RESET}"
-        fi
-        printf "\n"
+        printf "  %s  ${B}Phase %d${R} ${D}%-30s${R} " "$icon" "$phase" "${phase_names[$phase]}"
+        bar "$pp" "$mbw" "$pc"
+        printf " ${B}%d${R}/${D}%d${R}%b" "$pd" "$pt" "$suffix"
+        printf "\033[K\n"
     done
 
-    # ── Current Activity ──
-    printf "\n  ${DIM}$(printf '─%.0s' $(seq 1 $(( cols - 4 ))))${RESET}\n"
-    printf "  ${BOLD}${WHITE} CURRENT ACTIVITY ${RESET}\n\n"
+    pad_line ""
+    pad_line "  ${D}${sep}${R}"
+    pad_line "  ${B}${WHT} CURRENT ACTIVITY ${R}"
+    pad_line ""
 
-    local current_task=$(jq -r '.current_task // "N/A"' "$ACTIVITY_FILE" 2>/dev/null)
-    local current_title=$(jq -r '.current_task_title // "N/A"' "$ACTIVITY_FILE" 2>/dev/null)
-    local status=$(jq -r '.status // "unknown"' "$ACTIVITY_FILE" 2>/dev/null)
-    local iteration=$(jq -r '.iteration // 0' "$ACTIVITY_FILE" 2>/dev/null)
+    local ct=$(echo "$ACT_DATA" | jq -r '.current_task')
+    local ctitle=$(echo "$ACT_DATA" | jq -r '.current_title')
+    local st=$(echo "$ACT_DATA" | jq -r '.status')
+    local iter=$(echo "$ACT_DATA" | jq -r '.iteration')
 
-    local status_badge=""
-    case "$status" in
-        "in_progress") status_badge="${BG_YELLOW}${BOLD} IN PROGRESS ${RESET}" ;;
-        "completed")   status_badge="${BG_GREEN}${BOLD} COMPLETED ${RESET}" ;;
-        "blocked")     status_badge="${BG_RED}${BOLD} BLOCKED ${RESET}" ;;
-        *)             status_badge="${BG_GRAY}${BOLD} ${status^^} ${RESET}" ;;
+    local badge=""
+    case "$st" in
+        in_progress) badge="${BGYEL}${B} IN PROGRESS ${R}" ;;
+        completed)   badge="${BGGRN}${B} COMPLETED ${R}" ;;
+        blocked)     badge="${BGRED}${B} BLOCKED ${R}" ;;
+        *)           badge="${BGGRY}${B} ${st} ${R}" ;;
     esac
 
-    printf "  ${BOLD}${CYAN}%-8s${RESET}  ${WHITE}%s${RESET}\n" "$current_task" "$current_title"
-    printf "  ${DIM}Status:${RESET}    %b    ${DIM}Iteration:${RESET} ${WHITE}%s${RESET}\n" "$status_badge" "$iteration"
+    pad_line "  ${B}${CYN}${ct}${R}    ${WHT}${ctitle}${R}"
+    pad_line "  ${D}Status:${R}    ${badge}    ${D}Iteration:${R} ${WHT}${iter}${R}"
 
-    # ── Completed Tasks ──
-    printf "\n  ${DIM}$(printf '─%.0s' $(seq 1 $(( cols - 4 ))))${RESET}\n"
-    printf "  ${BOLD}${WHITE} COMPLETED TASKS ${RESET}\n\n"
+    pad_line ""
+    pad_line "  ${D}${sep}${R}"
+    pad_line "  ${B}${WHT} COMPLETED TASKS ${R}"
+    pad_line ""
 
-    local completed_ids=$(jq -r '.completed_tasks[]' "$ACTIVITY_FILE" 2>/dev/null)
-    if [ -n "$completed_ids" ]; then
-        while IFS= read -r task_id; do
-            local task_title=$(jq -r ".tasks[] | select(.id == \"$task_id\") | .title" "$MVP_FILE" 2>/dev/null)
-            printf "  ${GREEN}  ✓${RESET}  ${DIM}%-8s${RESET}  %s\n" "$task_id" "$task_title"
-        done <<< "$completed_ids"
+    local comp_list
+    comp_list=$(echo "$ACT_DATA" | jq -r '.completed[]')
+    if [ -n "$comp_list" ]; then
+        while IFS= read -r tid; do
+            local ttitle
+            ttitle=$(echo "$MVP_DATA" | jq -r --arg id "$tid" '.completed_titles[] | select(startswith($id + "|")) | split("|") | .[1]')
+            [ -z "$ttitle" ] && ttitle=$(jq -r --arg id "$tid" '.tasks[] | select(.id == $id) | .title' "$MVP_FILE" 2>/dev/null)
+            pad_line "  ${GRN}  ✓${R}  ${D}${tid}${R}    ${ttitle}"
+        done <<< "$comp_list"
     else
-        printf "  ${DIM}  No tasks completed yet${RESET}\n"
+        pad_line "  ${D}  No tasks completed yet${R}"
     fi
 
-    # ── Upcoming Tasks (next 5 not passed) ──
-    printf "\n  ${DIM}$(printf '─%.0s' $(seq 1 $(( cols - 4 ))))${RESET}\n"
-    printf "  ${BOLD}${WHITE} UPCOMING TASKS ${RESET}\n\n"
+    pad_line ""
+    pad_line "  ${D}${sep}${R}"
+    pad_line "  ${B}${WHT} UPCOMING TASKS ${R}"
+    pad_line ""
 
-    local upcoming=$(jq -r '[.tasks[] | select(.passes == false)] | .[0:5] | .[] | "\(.id)|\(.title)|\(.priority)"' "$MVP_FILE" 2>/dev/null)
+    local upcoming
+    upcoming=$(echo "$MVP_DATA" | jq -r '.upcoming[]')
     if [ -n "$upcoming" ]; then
         while IFS='|' read -r uid utitle uprio; do
-            local prio_badge=""
+            local pb=""
             case "$uprio" in
-                "critical") prio_badge="${RED}●${RESET}" ;;
-                "high")     prio_badge="${YELLOW}●${RESET}" ;;
-                "medium")   prio_badge="${BLUE}●${RESET}" ;;
-                *)          prio_badge="${DIM}●${RESET}" ;;
+                critical) pb="${RED}●${R}" ;;
+                high)     pb="${YEL}●${R}" ;;
+                medium)   pb="${BLU}●${R}" ;;
+                *)        pb="${D}●${R}" ;;
             esac
 
-            local marker="${DIM}  ○${RESET}"
-            if [ "$uid" = "$current_task" ]; then
-                marker="${YELLOW}  ▶${RESET}"
-            fi
+            local mk="${D}  ○${R}"
+            [ "$uid" = "$ct" ] && mk="${YEL}  ▶${R}"
 
-            printf "  %b  ${DIM}%-8s${RESET}  %b %s\n" "$marker" "$uid" "$prio_badge" "$utitle"
+            printf "  %b  ${D}%-8s${R}  %b %s" "$mk" "$uid" "$pb" "$utitle"
+            printf "\033[K\n"
         done <<< "$upcoming"
     fi
 
-    # ── Recent Log ──
-    printf "\n  ${DIM}$(printf '─%.0s' $(seq 1 $(( cols - 4 ))))${RESET}\n"
-    printf "  ${BOLD}${WHITE} RECENT LOG ${RESET}\n\n"
+    pad_line ""
+    pad_line "  ${D}${sep}${R}"
+    pad_line "  ${B}${WHT} RECENT LOG ${R}"
+    pad_line ""
 
-    local log_count=$(jq '.log | length' "$ACTIVITY_FILE" 2>/dev/null)
-    local show_count=5
-    if [ "$log_count" -lt "$show_count" ]; then show_count=$log_count; fi
-    local start_idx=$(( log_count - show_count ))
+    local logs
+    logs=$(echo "$ACT_DATA" | jq -r '.log[]')
+    if [ -n "$logs" ]; then
+        while IFS='|' read -r lts lact; do
+            pad_line "  ${D}${lts}${R}  ${lact}"
+        done <<< "$logs"
+    fi
 
-    for ((i=start_idx; i<log_count; i++)); do
-        local ts=$(jq -r ".log[$i].timestamp" "$ACTIVITY_FILE" 2>/dev/null)
-        local action=$(jq -r ".log[$i].action" "$ACTIVITY_FILE" 2>/dev/null)
-        local short_ts="${ts:11:5}"
-        printf "  ${DIM}%s${RESET}  %s\n" "$short_ts" "$action"
-    done
-
-    # ── Footer ──
-    printf "\n  ${DIM}$(printf '─%.0s' $(seq 1 $(( cols - 4 ))))${RESET}\n"
+    pad_line ""
+    pad_line "  ${D}${sep}${R}"
     local now=$(date '+%H:%M:%S')
-    printf "  ${DIM}Last updated: %s  |  Refreshing every %ds  |  Ctrl+C to exit${RESET}\n\n" "$now" "$REFRESH"
+    pad_line "  ${D}Last updated: ${now}  |  Refreshing every ${REFRESH}s  |  Ctrl+C to exit${R}"
+    pad_line ""
+
+    # Clear everything below current cursor position (removes stale lines)
+    printf "\033[J"
 }
 
 # ── Main ──
-check_jq
 
-trap 'printf "\n  ${CYAN}Dashboard stopped.${RESET}\n"; exit 0' INT
+# Hide cursor, clear screen once at start
+tput civis 2>/dev/null
+clear
+
+trap 'tput cnorm 2>/dev/null; printf "\n  %b\n" "${CYN}Dashboard stopped.${R}"; exit 0' INT TERM
 
 while true; do
     render
